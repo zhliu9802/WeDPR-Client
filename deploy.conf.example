@@ -119,7 +119,7 @@ GATEWAY_API_TOKEN=wedpr_api_token_agency0
 #     P2P 端口（默认 40300）+ peers 列表互联，才能跨机构传输 PSI/MPC 密文。
 #   - 站点端（deploy.sh / wedpr.properties）只配「连本机构网关」（上面的 GATEWAY_IP/PORT）；
 #     网关之间的 peers 互联配置在 C++ 网关自己的 config.toml 里，由
-#     backend/cpp/tools/ppc-builder 生成，不在本脚本范围。
+#     privacy-compute/cpp/tools/ppc-builder 生成，不在本脚本范围。
 #   - 下面两项仅作记录/备忘，deploy.sh 不读取；实际请在 ppc-builder 的
 #     config.toml 中按「[[agency.gateway.peers]]」填写，详见部署指南第八章 §8.4。
 
@@ -231,7 +231,7 @@ HDFS_KRB5_KEYTAB=./hdfs-wedpr.keytab
 # -----------------------------------------------------------------------------
 
 # DEPLOY_DIR: 站点端编译产物运行目录（后端 dist 目录）
-#   - 为空时默认: frontend/wedpr-site/dist
+#   - 为空时默认: site/wedpr-site/dist
 #   - 生产环境建议: /data/home/wedpr/wedpr-site
 #   - 目录内应包含: apps/、lib/、conf/、web/、start.sh、stop.sh
 #   - build 命令会将前端静态文件复制到 ${DEPLOY_DIR}/web/

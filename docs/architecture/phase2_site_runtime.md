@@ -49,7 +49,7 @@ graph TB
 ### 2.1 启动命令
 
 ```bash
-cd frontend/wedpr-site/dist
+cd site/wedpr-site/dist
 java -Dfile.encoding=UTF-8 \
      -DserviceName=WEDPR-SITE \
      -DserviceConfigPath=$(pwd)/conf \
@@ -544,7 +544,7 @@ wedpr.transport.gateway_targets=ipv4:127.0.0.1:40600
 | 注册 WorkflowBuilder | `JobWorkFlowBuilderManager` | 任务 DAG 编排 |
 | 注册 Worker | `WorkerFactory` | 具体执行逻辑 |
 | 注册 Executor | `SchedulerLoader.registerExecutors()` | 或新增 ExecutorType |
-| C++ 计算节点 | `backend/cpp` | 新算法实现 + Gateway 注册 |
+| C++ 计算节点 | `privacy-compute/cpp` | 新算法实现 + Gateway 注册 |
 | 前端向导 | `wedpr-web/src/views/leadMode` | 参数表单 |
 | 算法模板 | `wedpr_config_table.wedpr_algorithm_templates` | 前端算法列表 |
 | 任务插件 SPI | `wedpr-components/task-plugin` | 可选插件化扩展 |
@@ -557,4 +557,4 @@ wedpr.transport.gateway_targets=ipv4:127.0.0.1:40600
 
 - 分析基于当前工作区 WeDPR 源码
 - 调度默认间隔、上报 Cron 等以 `wedpr-site/conf/` 实际配置为准
-- C++ 层详细协议见 `backend/cpp/wedpr-protocol`
+- C++ 层详细协议见 `privacy-compute/cpp/wedpr-protocol`

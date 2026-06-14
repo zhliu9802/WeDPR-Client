@@ -11,10 +11,10 @@
 
 | 组件 | 代码路径 | 默认端口 |
 |------|---------|---------|
-| 管理端后端 | `frontend/wedpr-admin` | 6850 |
-| 管理端前端 | `frontend/wedpr-web-admin` | 3001（开发） |
-| 站点端后端 | `frontend/wedpr-site` | 8005 |
-| 站点端前端 | `frontend/wedpr-web` | 3000 |
+| 管理端后端 | `site/wedpr-admin` | 6850 |
+| 管理端前端 | `site/wedpr-web-admin` | 3001（开发） |
+| 站点端后端 | `site/wedpr-site` | 8005 |
+| 站点端前端 | `site/wedpr-web` | 3000 |
 | C++ 网关 | `ppc-gateway-service` | 40600（示例） |
 
 ### 1.2 核心结论

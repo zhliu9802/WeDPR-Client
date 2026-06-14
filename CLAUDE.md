@@ -7,8 +7,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 WeDPR 站点端 — WeBank's multi-party privacy-computing platform (站点端 / institutional site). It is a layered system: a Vue2 admin console talks over `/api` to a Spring Boot Java backend, which persists business data in MySQL, syncs cross-institution resources via FISCO BCOS blockchain, and drives C++ privacy-compute nodes (PSI/PIR/MPC/modeling) through a JNI Gateway SDK.
 
 Top-level layout:
-- `frontend/` — Java backend (Gradle multi-module) + Vue2 frontend + Solidity contracts + build scripts. Despite the name, this holds **both** the Java services and the web UI.
-- `backend/` — C++ privacy-compute core (PSI/PIR/MPC/modeling), built with CMake + vcpkg. Also a Python ML toolkit under `backend/python`.
+- `site/` — the site-end stack: Java backend (Gradle multi-module wedpr-site/worker/pir) + Vue2 frontend (wedpr-web) + Solidity contracts (wedpr-sol) + build scripts.
+- `privacy-compute/` — C++ privacy-compute core (PSI/PIR/MPC/modeling), built with CMake + vcpkg. Also a Python ML toolkit under `privacy-compute/python`.
 - `docs/` — architecture notes (`docs/architecture/`) and the authoritative build/deploy guide `docs/站点端本地构建与服务器部署指南.md`.
 - `deploy.sh` + `deploy.conf.example` — one-click deploy orchestrator (see below).
 
@@ -28,10 +28,10 @@ cp deploy.conf.example deploy.conf   # then edit SITE_IP, ADMIN_IP, MySQL creds,
 
 ### Java backend (wedpr-site, Spring Boot, port 8005)
 
-Build from `frontend/` (Gradle multi-module, JDK 8 expected):
+Build from `site/` (Gradle multi-module, JDK 8 expected):
 
 ```bash
-cd frontend
+cd site
 ./gradlew build -x test                  # full build, skip tests
 ./gradlew :wedpr-site:build -x test       # single module
 ./gradlew :wedpr-site:test                # run a module's tests
@@ -41,7 +41,7 @@ cd frontend
 Run the site service (after build, with config staged into `wedpr-site/dist/conf/`):
 
 ```bash
-cd frontend/wedpr-site/dist
+cd site/wedpr-site/dist
 java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -DserviceName=WEDPR-SITE \
   -DserviceConfigPath=$(pwd)/conf -Xmx512m \
   -cp "conf/:apps/*:lib/*" com.webank.wedpr.site.main.SiteServiceApplication
@@ -50,7 +50,7 @@ java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -DserviceName=WEDPR-SIT
 ### Web frontend (wedpr-web, Vue2, port 3000)
 
 ```bash
-cd frontend/wedpr-web
+cd site/wedpr-web
 npm install
 npm run serve     # dev server on 0.0.0.0:3000, proxies /api → 127.0.0.1:8005
 npm run lint
@@ -61,7 +61,7 @@ Default login: `admin` / `123456`. devServer proxies `/api` to the site service 
 
 ### C++ core (backend)
 
-Built with CMake + vcpkg (`backend/cpp/`, `backend/vcpkg.json`). This is a vendored copy of WeDPR-Component; it is consumed at runtime by the Java side as the gateway/pro-node binaries plus the `wedpr-gateway-sdk` JAR, not usually rebuilt for site-end work.
+Built with CMake + vcpkg (`privacy-compute/cpp/`, `privacy-compute/vcpkg.json`). This is a vendored copy of WeDPR-Component; it is consumed at runtime by the Java side as the gateway/pro-node binaries plus the `wedpr-gateway-sdk` JAR, not usually rebuilt for site-end work.
 
 ## Architecture
 
@@ -69,9 +69,9 @@ Read `docs/architecture/WeDPR系统架构说明.md` for the full picture; the de
 
 Key structural facts that span multiple files:
 
-- **Modular monolith.** `frontend/settings.gradle` wires ~40 Gradle modules. The shared business logic lives in `wedpr-components/*` (dataset, project, authorization, scheduler, transport, sync, blockchain, user, etc.). Deployable services — `wedpr-site`, `wedpr-worker`, `wedpr-pir` — assemble those components and start independently.
+- **Modular monolith.** `site/settings.gradle` wires ~40 Gradle modules. The shared business logic lives in `wedpr-components/*` (dataset, project, authorization, scheduler, transport, sync, blockchain, user, etc.). Deployable services — `wedpr-site`, `wedpr-worker`, `wedpr-pir` — assemble those components and start independently.
 - **Thin controllers, thick components.** `wedpr-site/src/main/java/.../site/controller/*` only exposes REST endpoints; real logic is delegated into `wedpr-components`. When changing behavior, the logic usually lives in a component module, not in the site controller.
-- **Cross-institution sync.** `wedpr-components/sync` + `wedpr-components/blockchain` replicate resource metadata across agencies via FISCO BCOS. The Solidity contracts are in `frontend/wedpr-sol/` (`ResourceLogRecord`, `ResourceSequencer`, and factories); their deployed addresses are configured in `deploy.conf` (`RECORDER_FACTORY_CONTRACT`, `SEQUENCER_CONTRACT`).
+- **Cross-institution sync.** `wedpr-components/sync` + `wedpr-components/blockchain` replicate resource metadata across agencies via FISCO BCOS. The Solidity contracts are in `site/wedpr-sol/` (`ResourceLogRecord`, `ResourceSequencer`, and factories); their deployed addresses are configured in `deploy.conf` (`RECORDER_FACTORY_CONTRACT`, `SEQUENCER_CONTRACT`).
 - **Gateway / compute path.** `wedpr-components/transport` loads the `wedpr-gateway-sdk` (JNI) to reach the C++ `ppc-gateway-service` (gRPC, default port 40600). The site dispatches privacy-compute tasks (PSI/PIR/MPC/modeling) to C++ nodes over HTTP RPC and routes cross-agency traffic through the gateway. Each agency has a unique `AGENCY_NAME` and transport `nodeID` (`wedpr-site-node-${AGENCY_NAME}`).
 - **Config flow.** `deploy.sh config` renders `deploy.conf` values into the site's `.properties` / `config.toml` and the web build, then copies them into `wedpr-site/dist/conf/`. Treat `deploy.conf` as the single source of truth for environment wiring (IPs, MySQL, ports, contract addresses, gateway token, storage backend); editing dist configs by hand will be overwritten on the next `config`/`build`.
 - **Storage backend.** Uploaded datasets land in either local disk or HDFS, chosen by `wedpr.storage.type` (LOCAL/HDFS) in `application-wedpr.properties`, driven from `deploy.conf`'s `STORAGE_TYPE` / `STORAGE_LOCAL_BASEDIR` / `HDFS_*` keys. Raw data always stays on the originating site (never uploaded to the admin end, never copied cross-agency). The `dataSourceType=HDFS` (a data *source*) is orthogonal to `wedpr.storage.type=HDFS` (the *backend*) — don't conflate them.

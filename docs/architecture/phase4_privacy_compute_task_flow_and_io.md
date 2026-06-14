@@ -17,8 +17,8 @@
 | 工作流编排 | `scheduler/workflow/WorkFlowOrchestrator.java` | PSI/MPC/ML 子流程拆分 |
 | DAG 调度 | `scheduler/dag/DagWorkFlowSchedulerImpl.java` | Worker 链式执行 |
 | Prepare Hook | `scheduler/executor/hook/*ExecutorHook.java` | 数据下载、转换、上传 |
-| C++ 算子 | `backend/cpp/wedpr-computing/*` | PSI / MPC / PIR 计算 |
-| Python 算子 | `backend/python/ppc_model/*` | ML 预处理 / 训练 / 预测 |
+| C++ 算子 | `privacy-compute/cpp/wedpr-computing/*` | PSI / MPC / PIR 计算 |
+| Python 算子 | `privacy-compute/python/ppc_model/*` | ML 预处理 / 训练 / 预测 |
 | 存储 | `storage/api/FileStorageInterface` | LOCAL / HDFS 读写 |
 
 ### 1.2 核心结论
@@ -739,9 +739,9 @@ auto reader = _dataResourceLoader->loadReader(_dataResource->desc(), DataSchema:
 | PSI Worker | `scheduler/dag/worker/PsiWorker.java` |
 | MPC Worker | `scheduler/dag/worker/MpcWorker.java` |
 | ML Worker | `scheduler/dag/worker/ModelWorker.java` |
-| Python 预处理 | `backend/python/ppc_model/preprocessing/` |
-| Python 训练 | `backend/python/ppc_model/secure_lgbm/`、`secure_lr/` |
-| C++ PSI | `backend/cpp/wedpr-computing/ppc-psi/` |
+| Python 预处理 | `privacy-compute/python/ppc_model/preprocessing/` |
+| Python 训练 | `privacy-compute/python/ppc_model/secure_lgbm/`、`secure_lr/` |
+| C++ PSI | `privacy-compute/cpp/wedpr-computing/ppc-psi/` |
 | 文件命名配置 | `scheduler/executor/impl/ExecutorConfig.java` |
 | 数据集路径解析 | `dataset/datasource/storage/DatasetStoragePathRetriever.java` |
 | FileMeta | `scheduler/executor/impl/model/FileMeta.java` |

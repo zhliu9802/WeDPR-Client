@@ -6,12 +6,12 @@ alwaysApply: false
 
 ## 架构
 
-WeDPR 是微众银行隐私计算平台：**wedpr-web**（Vue2 管理台）通过 `/api` 调用 **wedpr-site**（Spring Boot 站点端，端口 8005）；站点端依赖 **MySQL** 存业务数据、**FISCO BCOS** 做跨机构资源同步，并通过 JNI 网关 SDK 连接 **ppc-gateway-service** / **ppc-pro-node**（C++ 组件，PSI/PIR 等）。源码分 **frontend**（Java + 前端）与 **backend**（C++ 核心）两个目录。
+WeDPR 是微众银行隐私计算平台：**wedpr-web**（Vue2 管理台）通过 `/api` 调用 **wedpr-site**（Spring Boot 站点端，端口 8005）；站点端依赖 **MySQL** 存业务数据、**FISCO BCOS** 做跨机构资源同步，并通过 JNI 网关 SDK 连接 **ppc-gateway-service** / **ppc-pro-node**（C++ 组件，PSI/PIR 等）。源码分 **site**（Java + 前端）与 **privacy-compute**（C++ 核心）两个目录。
 
 ## 后端启动（wedpr-site）
 
 ```bash
-cd /root/Project/WeDPR/frontend
+cd /root/Project/WeDPR/site
 ./gradlew build -x test
 cp wedpr-site/conf/*.properties wedpr-site/conf/config.toml wedpr-site/dist/conf/
 
@@ -23,7 +23,7 @@ java -Dfile.encoding=UTF-8 -Duser.timezone=Asia/Shanghai -DserviceName=WEDPR-SIT
 ## 前端启动（wedpr-web）
 
 ```bash
-cd /root/Project/WeDPR/frontend/wedpr-web
+cd /root/Project/WeDPR/site/wedpr-web
 npm install
 npm run serve
 ```

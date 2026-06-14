@@ -4,8 +4,8 @@ WeDPR 是微众银行开源的多方大数据隐私计算平台，采用**「前
 
 | 顶层目录 | 定位 |
 |---------|------|
-| ``frontend/ | Java 后端 + Vue 前端 + 智能合约 + 构建脚本 |
-| ``backend/ | C++ 隐私计算核心（PSI/PIR/MPC/建模等） |
+| ``site/ | Java 后端 + Vue 前端 + 智能合约 + 构建脚本 |
+| ``privacy-compute/ | C++ 隐私计算核心（PSI/PIR/MPC/建模等） |
 | `wedpr-cpp-deploy/` | C++ 节点运行时部署目录（gateway / pro-node 配置与启动脚本） |
 
 ---
@@ -35,7 +35,7 @@ graph TB
         JUPYTER[Jupyter Lab]
     end
 
-    subgraph CppCore["C++ 计算层 (backend)"]
+    subgraph CppCore["C++ 计算层 (privacy-compute)"]
         GW["ppc-gateway-service<br/>隐私计算网关 :40600"]
         PRO["ppc-pro-node<br/>全功能计算节点 :10200"]
         PSI["ppc-psi (air-node)<br/>轻量 PSI 节点"]
@@ -323,21 +323,21 @@ flowchart TD
 
 | 功能角色 | 入口文件 | 默认端口 | 核心依赖模块 |
 |---------|---------|---------|-------------|
-| **机构站点端** | `frontend/wedpr-site/.../SiteServiceApplication.java` | 8005 | 几乎全部 `wedpr-components` |
-| **跨机构管理端** | `frontend/wedpr-admin/.../WedprAdminApplication.java` | 6850 | sync, dataset, transport, token-auth 等 |
-| **Shell 任务 Worker** | `frontend/wedpr-worker/.../WorkerApplication.java` | 可配置 | task-plugin-shell |
-| **PIR 独立服务** | `frontend/wedpr-pir/.../PirApplication.java` | 可配置 | task-plugin-pir |
-| **站点管理台（前端）** | `frontend/wedpr-web/src/main.js` | 3000 | wedpr-web-components |
-| **管理台（前端）** | `frontend/wedpr-web-admin/src/main.js` | 3001（开发环境，避免与站点端冲突） | wedpr-web-components |
-| **隐私计算网关** | `backend/cpp/wedpr-main/gateway/main.cpp` → `ppc-gateway-service` | transport :40600 | wedpr-transport/ppc-gateway |
-| **全功能计算节点** | `backend/cpp/wedpr-main/pro-node/main.cpp` → `ppc-pro-node` | RPC :10200 | wedpr-computing/* + wedpr-crypto |
-| **轻量 PSI 节点** | `backend/cpp/wedpr-main/air-node/main.cpp` → `ppc-psi` | 可配置 | wedpr-computing/ppc-psi |
-| **MPC 计算节点** | `backend/cpp/wedpr-main/mpc-node/main.cpp` | 可配置 | wedpr-computing/ppc-mpc |
-| **联合建模节点** | `backend/cpp/wedpr-main/cem-node/main.cpp` | 可配置 | wedpr-computing/ppc-cem |
+| **机构站点端** | `site/wedpr-site/.../SiteServiceApplication.java` | 8005 | 几乎全部 `wedpr-components` |
+| **跨机构管理端** | `site/wedpr-admin/.../WedprAdminApplication.java` | 6850 | sync, dataset, transport, token-auth 等 |
+| **Shell 任务 Worker** | `site/wedpr-worker/.../WorkerApplication.java` | 可配置 | task-plugin-shell |
+| **PIR 独立服务** | `site/wedpr-pir/.../PirApplication.java` | 可配置 | task-plugin-pir |
+| **站点管理台（前端）** | `site/wedpr-web/src/main.js` | 3000 | wedpr-web-components |
+| **管理台（前端）** | `site/wedpr-web-admin/src/main.js` | 3001（开发环境，避免与站点端冲突） | wedpr-web-components |
+| **隐私计算网关** | `privacy-compute/cpp/wedpr-main/gateway/main.cpp` → `ppc-gateway-service` | transport :40600 | wedpr-transport/ppc-gateway |
+| **全功能计算节点** | `privacy-compute/cpp/wedpr-main/pro-node/main.cpp` → `ppc-pro-node` | RPC :10200 | wedpr-computing/* + wedpr-crypto |
+| **轻量 PSI 节点** | `privacy-compute/cpp/wedpr-main/air-node/main.cpp` → `ppc-psi` | 可配置 | wedpr-computing/ppc-psi |
+| **MPC 计算节点** | `privacy-compute/cpp/wedpr-main/mpc-node/main.cpp` | 可配置 | wedpr-computing/ppc-mpc |
+| **联合建模节点** | `privacy-compute/cpp/wedpr-main/cem-node/main.cpp` | 可配置 | wedpr-computing/ppc-cem |
 
 **统一 Java 启动框架：**
 
-所有 Java 服务均通过 `frontend/wedpr-components/initializer/.../WeDPRApplication.java` 启动，使用 `@ComponentScan(basePackages = {"com.webank"})` 自动扫描并装配全部 Spring Bean。
+所有 Java 服务均通过 `site/wedpr-components/initializer/.../WeDPRApplication.java` 启动，使用 `@ComponentScan(basePackages = {"com.webank"})` 自动扫描并装配全部 Spring Bean。
 
 ---
 
@@ -347,12 +347,12 @@ flowchart TD
 
 | 功能 | 代码目录 | 说明 |
 |-----|---------|------|
-| 公共协议定义 | `frontend/wedpr-common/protocol` | JobType、ServiceName、TaskResponse 等跨模块协议 |
-| 公共工具 | `frontend/wedpr-common/utils` | 常量、配置读取、异常、响应封装 |
-| 应用初始化 | `frontend/wedpr-components/initializer` | Spring Boot 统一启动器 |
-| MyBatis 集成 | `frontend/wedpr-components/mybatis` | 数据库 ORM 框架封装 |
-| SPI 扩展点 | `frontend/wedpr-components/spi` | 任务插件 SPI 接口 |
-| Hook 机制 | `frontend/wedpr-components/hook` | 业务钩子扩展 |
+| 公共协议定义 | `site/wedpr-common/protocol` | JobType、ServiceName、TaskResponse 等跨模块协议 |
+| 公共工具 | `site/wedpr-common/utils` | 常量、配置读取、异常、响应封装 |
+| 应用初始化 | `site/wedpr-components/initializer` | Spring Boot 统一启动器 |
+| MyBatis 集成 | `site/wedpr-components/mybatis` | 数据库 ORM 框架封装 |
+| SPI 扩展点 | `site/wedpr-components/spi` | 任务插件 SPI 接口 |
+| Hook 机制 | `site/wedpr-components/hook` | 业务钩子扩展 |
 
 #### B. 身份认证与权限
 
@@ -407,7 +407,7 @@ flowchart TD
 | 资源同步引擎 | `wedpr-components/sync` | `ResourceSyncer` 跨机构元数据同步 |
 | 区块链集成 | `wedpr-components/blockchain` | FISCO BCOS Java SDK 封装 |
 | Leader 选举 | `wedpr-components/leader-election` | 多实例选主，避免重复同步 |
-| 智能合约 | `frontend/wedpr-sol/` | `ResourceSequencer.sol`, `ResourceLogRecord.sol`, `ResourceLogRecordFactory.sol` |
+| 智能合约 | `site/wedpr-sol/` | `ResourceSequencer.sol`, `ResourceLogRecord.sol`, `ResourceLogRecordFactory.sol` |
 
 **API 入口：** `wedpr-site/controller/SyncController`
 
@@ -430,11 +430,11 @@ flowchart TD
 | 功能 | 代码目录 | 说明 |
 |-----|---------|------|
 | Java Transport 封装 | `wedpr-components/transport` | 封装 `wedpr-gateway-sdk`（JNI） |
-| C++ 网关核心 | `backend/cpp/wedpr-transport/ppc-gateway` | 路由转发、服务注册发现 |
-| C++ 前端通信 | `backend/cpp/wedpr-transport/ppc-front` | 节点与网关的消息 front |
-| C++ RPC/HTTP | `backend/cpp/wedpr-transport/ppc-rpc`, `ppc-http` | 计算节点 RPC 接口 |
-| C++ 协议层 | `backend/cpp/wedpr-protocol` | gRPC/Protobuf 消息协议 |
-| C++ 框架层 | `backend/cpp/ppc-framework` | 通用 task/crypto/io 框架 |
+| C++ 网关核心 | `privacy-compute/cpp/wedpr-transport/ppc-gateway` | 路由转发、服务注册发现 |
+| C++ 前端通信 | `privacy-compute/cpp/wedpr-transport/ppc-front` | 节点与网关的消息 front |
+| C++ RPC/HTTP | `privacy-compute/cpp/wedpr-transport/ppc-rpc`, `ppc-http` | 计算节点 RPC 接口 |
+| C++ 协议层 | `privacy-compute/cpp/wedpr-protocol` | gRPC/Protobuf 消息协议 |
+| C++ 框架层 | `privacy-compute/cpp/ppc-framework` | 通用 task/crypto/io 框架 |
 
 #### H. 专家模式与报表
 
@@ -460,11 +460,11 @@ flowchart TD
 
 | 功能 | 代码目录 | 说明 |
 |-----|---------|------|
-| 部署构建 | `frontend/wedpr-builder/` | Python 部署脚本 `build_wedpr.py` |
-| Python 工具 | `frontend/python/`, `backend/python/` | MPC 生成器、ML 工具包 |
-| Docker 镜像 | `frontend/docker-files/`, `backend/docker-files/` | 容器化部署 |
-| 共享 UI 组件 | `frontend/wedpr-web-components/` | 发布为 `webank-wedpr-ui` npm 包 |
-| C++ 构建工具 | `backend/cpp/tools/` | ppc-builder 等 |
+| 部署构建 | `site/wedpr-builder/` | Python 部署脚本 `build_wedpr.py` |
+| Python 工具 | `site/python/`, `privacy-compute/python/` | MPC 生成器、ML 工具包 |
+| Docker 镜像 | `site/docker-files/`, `privacy-compute/docker-files/` | 容器化部署 |
+| 共享 UI 组件 | `site/wedpr-web-components/` | 发布为 `webank-wedpr-ui` npm 包 |
+| C++ 构建工具 | `privacy-compute/cpp/tools/` | ppc-builder 等 |
 
 ---
 
@@ -634,7 +634,7 @@ wedpr-main/          ← 可执行入口（gateway, pro-node, air-node, mpc-node
 Java 侧共 **40+ Gradle 子模块**，组织原则：
 
 ```
-frontend/
+site/
 ├── wedpr-common/           # 公共层（utils, protocol）
 ├── wedpr-components/       # 共享业务组件（30+ 子模块）
 │   ├── meta/               # 元数据（project, agency, loadbalancer, sys-config...）

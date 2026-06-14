@@ -27,7 +27,7 @@ WeDPR 是微众银行开源的多方大数据隐私计算平台。本仓库为 *
 
 要点：
 
-- **模块化单体**：`frontend/settings.gradle` 组织约 40 个 Gradle 模块，业务逻辑集中在 `wedpr-components/*`，`wedpr-site` / `wedpr-worker` / `wedpr-pir` 按需组合后独立启动。
+- **模块化单体**：`site/settings.gradle` 组织约 40 个 Gradle 模块，业务逻辑集中在 `wedpr-components/*`，`wedpr-site` / `wedpr-worker` / `wedpr-pir` 按需组合后独立启动。
 - **原始数据不出域**：上传的数据始终落在本站点存储（LOCAL 磁盘或本机构 HDFS），不上传管理端、不跨机构复制。
 - **跨机构两条通道**：元数据经 FISCO BCOS 区块链同步；隐私计算经统一网关交换密文，二者均不传原始文件。
 
@@ -39,12 +39,12 @@ WeDPR 是微众银行开源的多方大数据隐私计算平台。本仓库为 *
 
 | 目录 | 说明 |
 |------|------|
-| `frontend/` | Java 后端（Gradle 多模块）+ Vue2 前端 + Solidity 合约 + 构建脚本 |
-| `frontend/wedpr-site/` | 站点端 Spring Boot 服务（:8005） |
-| `frontend/wedpr-web/` | 站点管理台（Vue2，:3000） |
-| `frontend/wedpr-components/` | 共享业务组件库（数据集、项目、调度、传输、同步等） |
-| `frontend/wedpr-sol/` | 跨机构资源同步的 Solidity 合约 |
-| `backend/` | C++ 隐私计算核心（PSI/PIR/MPC/建模，CMake + vcpkg） |
+| `site/` | Java 后端（Gradle 多模块）+ Vue2 前端 + Solidity 合约 + 构建脚本 |
+| `site/wedpr-site/` | 站点端 Spring Boot 服务（:8005） |
+| `site/wedpr-web/` | 站点管理台（Vue2，:3000） |
+| `site/wedpr-components/` | 共享业务组件库（数据集、项目、调度、传输、同步等） |
+| `site/wedpr-sol/` | 跨机构资源同步的 Solidity 合约 |
+| `privacy-compute/` | C++ 隐私计算核心（PSI/PIR/MPC/建模，CMake + vcpkg） |
 | `docs/` | 架构说明与部署指南 |
 | `deploy.sh` / `deploy.conf.example` | 一键部署脚本与配置模板 |
 
@@ -87,11 +87,11 @@ cp deploy.conf.example deploy.conf
 ### 本地开发模式
 
 ```bash
-# 后端（在 frontend/ 下）
-cd frontend && ./gradlew :wedpr-site:build -x test
+# 后端（在 site/ 下）
+cd site && ./gradlew :wedpr-site:build -x test
 
-# 前端（在 frontend/wedpr-web/ 下）
-cd frontend/wedpr-web && npm install && npm run serve
+# 前端（在 site/wedpr-web/ 下）
+cd site/wedpr-web && npm install && npm run serve
 ```
 
 前端 devServer 监听 `0.0.0.0:3000`，`/api` 代理至 `127.0.0.1:8005`。

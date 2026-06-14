@@ -11,7 +11,7 @@
 
 | 模块 | 代码路径 | 说明 |
 |------|---------|------|
-| 智能合约源码 | `frontend/wedpr-sol/` | `ResourceSequencer` / `ResourceLogRecordFactory` / `ResourceLogRecord` |
+| 智能合约源码 | `site/wedpr-sol/` | `ResourceSequencer` / `ResourceLogRecordFactory` / `ResourceLogRecord` |
 | 区块链连接层 | `wedpr-components/blockchain/` | `BlockChainBuilder` / `BlockChainConfig` |
 | 同步引擎 | `wedpr-components/sync/` | `ResourceSyncer` / `BlockChainResourceSyncImpl` |
 | 业务 Syncer | `dataset/sync`、`scheduler/core/JobSyncer`、`authorization/.../AuthSyncer`、`publish/sync/PublishSyncer` | 各资源类型的上链触发与消费 |
@@ -32,7 +32,7 @@
 
 ### 2.1 合约文件与依赖关系
 
-源码位于 `frontend/wedpr-sol/`：
+源码位于 `site/wedpr-sol/`：
 
 ```
 wedpr-sol/
@@ -115,9 +115,9 @@ FISCO BCOS SDK 生成的 Java Wrapper 位于：
 
 ```bash
 CONSOLE_SOL=<fisco-console>/contracts/solidity
-cp frontend/wedpr-sol/ResourceSequencer.sol       $CONSOLE_SOL/
-cp frontend/wedpr-sol/ResourceLogRecord.sol       $CONSOLE_SOL/
-cp frontend/wedpr-sol/ResourceLogRecordFactory.sol $CONSOLE_SOL/
+cp site/wedpr-sol/ResourceSequencer.sol       $CONSOLE_SOL/
+cp site/wedpr-sol/ResourceLogRecord.sol       $CONSOLE_SOL/
+cp site/wedpr-sol/ResourceLogRecordFactory.sol $CONSOLE_SOL/
 ```
 > `ResourceLogRecordFactory.sol` 通过 `import "./ResourceSequencer.sol"` 引用，三个文件必须在同一目录。
 
@@ -234,10 +234,10 @@ String factoryAddr = factory.getContractAddress();
 
 | 服务 | 配置文件路径 |
 |------|------------|
-| 站点端 | `frontend/wedpr-site/conf/wedpr.properties` |
-| 站点端 | `frontend/wedpr-site/conf/config.toml`（节点地址/证书） |
-| 管理端 | `frontend/wedpr-admin/conf/wedpr.properties` |
-| 管理端 | `frontend/wedpr-admin/conf/config.toml` |
+| 站点端 | `site/wedpr-site/conf/wedpr.properties` |
+| 站点端 | `site/wedpr-site/conf/config.toml`（节点地址/证书） |
+| 管理端 | `site/wedpr-admin/conf/wedpr.properties` |
+| 管理端 | `site/wedpr-admin/conf/config.toml` |
 | 各机构站点（builder 生成） | `wedpr-builder/wedpr_builder/tpl/site/conf/wedpr.properties` 模板变量 |
 
 示例（`wedpr-site/conf/wedpr.properties`）：
@@ -352,10 +352,10 @@ flowchart TD
 
 ```bash
 # 停止旧进程后
-cd frontend/wedpr-site
+cd site/wedpr-site
 ./gradlew bootRun   # 或 java -jar dist/wedpr-site.jar
 
-cd frontend/wedpr-admin
+cd site/wedpr-admin
 ./gradlew bootRun   # 或 java -jar dist/wedpr-admin.jar
 ```
 #### 生产 / Docker 环境
@@ -826,7 +826,7 @@ sequenceDiagram
 
 | 主题 | 文件路径 |
 |------|---------|
-| 合约源码 | `frontend/wedpr-sol/*.sol` |
+| 合约源码 | `site/wedpr-sol/*.sol` |
 | SDK 连接 | `blockchain/BlockChainBuilder.java` |
 | 链配置 | `blockchain/BlockChainConfig.java` |
 | 同步配置 | `sync/impl/WeDPRSyncConfig.java` |
@@ -870,7 +870,7 @@ defaultGroup="group0"
 ```bash
 # 1. 停止现有 wedpr-site / wedpr-admin 进程
 # 2. 重新启动
-cd frontend/wedpr-site && ./gradlew bootRun
-cd frontend/wedpr-admin && ./gradlew bootRun
+cd site/wedpr-site && ./gradlew bootRun
+cd site/wedpr-admin && ./gradlew bootRun
 ```
 验证：创建数据集 → 检查 `wedpr_sync_status_table` 状态为 `SubmittedToChainSuccess` → 对端/管理端 `wedpr_dataset` 出现镜像记录。

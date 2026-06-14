@@ -6,7 +6,7 @@
 set -euo pipefail
 
 PROJECT_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FRONTEND_DIR="${PROJECT_ROOT}/frontend"
+FRONTEND_DIR="${PROJECT_ROOT}/site"
 SITE_DIR="${FRONTEND_DIR}/wedpr-site"
 WEB_DIR="${FRONTEND_DIR}/wedpr-web"
 DB_DIR="${FRONTEND_DIR}/wedpr-builder/db"
@@ -428,7 +428,7 @@ cmd_install_deps() {
     apt-get install -y curl wget git unzip vim net-tools nginx mysql-server openjdk-8-jdk
     setup_timezone
     info "Node.js 请使用 nvm 安装 16.x: https://github.com/nvm-sh/nvm"
-    info "C++ 网关请参见 backend/README.md 单独编译"
+    info "C++ 网关请参见 privacy-compute/README.md 单独编译"
 }
 
 cmd_all() {
