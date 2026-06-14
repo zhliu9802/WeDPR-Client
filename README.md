@@ -43,8 +43,10 @@ WeDPR 是微众银行开源的多方大数据隐私计算平台。本仓库为 *
 | `site/wedpr-site/` | 站点端 Spring Boot 服务（:8005） |
 | `site/wedpr-web/` | 站点管理台（Vue2，:3000） |
 | `site/wedpr-components/` | 共享业务组件库（数据集、项目、调度、传输、同步等） |
+| `site/wedpr-worker/` · `site/wedpr-pir/` | 可独立部署的子服务（任务执行 / 匿踪查询） |
 | `site/wedpr-sol/` | 跨机构资源同步的 Solidity 合约 |
 | `privacy-compute/` | C++ 隐私计算核心（PSI/PIR/MPC/建模，CMake + vcpkg） |
+| `privacy-compute/python/` | Python 联邦学习算子（ppc_model） |
 | `docs/` | 架构说明与部署指南 |
 | `deploy.sh` / `deploy.conf.example` | 一键部署脚本与配置模板 |
 
@@ -83,6 +85,8 @@ cp deploy.conf.example deploy.conf
 默认登录账号：`admin` / `123456`。
 
 > `deploy.conf` 可能含数据库密码、网关 Token 等敏感信息，已被 `.gitignore` 忽略，请勿提交。
+
+> 完整部署流程（装依赖 → 建库 → 配置 → 构建后端/前端 → 部署 C++ 节点 → 启动）的分步说明，见[部署指南](docs/站点端本地构建与服务器部署指南.md) §2.3 步骤总览。多机构部署时，每机构各部署一个网关，网关间通过 `peers` 互联（见指南第八章）。
 
 ### 本地开发模式
 
