@@ -91,9 +91,16 @@ MYSQL_ROOT_PASSWORD=
 # C++ 隐私计算网关（ppc-gateway-service）
 # -----------------------------------------------------------------------------
 
+# GATEWAY_IP: 本机构 C++ 网关所在机器 IP
+#   - 写入 wedpr.properties → wedpr.transport.gateway_targets=ipv4:${GATEWAY_IP}:${GATEWAY_GRPC_PORT}
+#   - 网关与站点同机时填 ${SITE_IP}；网关独立部署时填网关机器 IP
+#   - 不配置时默认取 SITE_IP（同机部署）
+#   - 每机构一个自己的网关，详见部署指南第八章
+GATEWAY_IP=
+
 # GATEWAY_GRPC_PORT: C++ 网关 gRPC 监听端口
-#   - 写入 wedpr.properties → wedpr.transport.gateway_targets=ipv4:${SITE_IP}:${端口}
-#   - 管理端登记机构时 gatewayEndpoint 填: ${SITE_IP}:${GATEWAY_GRPC_PORT}
+#   - 写入 wedpr.properties → wedpr.transport.gateway_targets=ipv4:${GATEWAY_IP}:${端口}
+#   - 管理端登记机构时 gatewayEndpoint 填: ${GATEWAY_IP}:${GATEWAY_GRPC_PORT}
 #   - 默认 40600；管理端机器需能访问此端口（防火墙出站/入站）
 #   - 未部署网关时站点可启动，但 PSI/PIR/MPC 等计算任务无法执行
 GATEWAY_GRPC_PORT=40600
@@ -103,6 +110,28 @@ GATEWAY_GRPC_PORT=40600
 #   - 必须与 C++ 网关配置中的 wedpr_api_token 一致
 #   - 各机构建议使用不同 token，如 wedpr_api_token_agency0
 GATEWAY_API_TOKEN=wedpr_api_token_agency0
+
+# -----------------------------------------------------------------------------
+# 多机构网关互联（仅多机构部署需要；deploy.sh 不处理，由 ppc-builder 配置网关）
+# -----------------------------------------------------------------------------
+# 说明：
+#   - 每个机构部署一个自己的 C++ 网关（ppc-gateway-service），网关之间通过
+#     P2P 端口（默认 40300）+ peers 列表互联，才能跨机构传输 PSI/MPC 密文。
+#   - 站点端（deploy.sh / wedpr.properties）只配「连本机构网关」（上面的 GATEWAY_IP/PORT）；
+#     网关之间的 peers 互联配置在 C++ 网关自己的 config.toml 里，由
+#     backend/cpp/tools/ppc-builder 生成，不在本脚本范围。
+#   - 下面两项仅作记录/备忘，deploy.sh 不读取；实际请在 ppc-builder 的
+#     config.toml 中按「[[agency.gateway.peers]]」填写，详见部署指南第八章 §8.4。
+
+# GATEWAY_P2P_PORT: 本机构网关 P2P 监听端口（网关之间互联用）
+#   - 对应网关 config.toml 的 [agency.gateway] listen_port，默认 40300
+GATEWAY_P2P_PORT=40300
+
+# GATEWAY_PEERS: 所有机构网关的 P2P 端点（含本机构 + 其他机构，逗号分隔）
+#   - 例：本机构 + 机构1 + 机构2 三方互联：
+#     GATEWAY_PEERS="agency0@10.60.94.123:40300,agency1@10.60.94.50:40300,agency2@10.60.94.60:40300"
+#   - 每个机构的网关 config.toml 都要把「全部机构」的端点填进 peers，缺一不可
+GATEWAY_PEERS=
 
 # SITE_TRANSPORT_PORT: 站点端 Java Transport 本地监听端口
 #   - 写入 wedpr.properties → wedpr.transport.listen_port
