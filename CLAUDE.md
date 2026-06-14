@@ -59,9 +59,9 @@ npm run build:pro # production build
 
 Default login: `admin` / `123456`. devServer proxies `/api` to the site service at `127.0.0.1:8005` (see `wedpr-web/vue.config.js`).
 
-### C++ core (backend)
+### C++ core (privacy-compute)
 
-Built with CMake + vcpkg (`privacy-compute/cpp/`, `privacy-compute/vcpkg.json`). This is a vendored copy of WeDPR-Component; it is consumed at runtime by the Java side as the gateway/pro-node binaries plus the `wedpr-gateway-sdk` JAR, not usually rebuilt for site-end work.
+Built with CMake + vcpkg (`privacy-compute/cpp/`, `privacy-compute/vcpkg.json`); a Python federated-ML toolkit lives under `privacy-compute/python` (`ppc_model`). This is a vendored copy of WeDPR-Component, consumed at runtime by the Java side as the gateway/pro-node binaries plus the `wedpr-gateway-sdk` JAR, not usually rebuilt for site-end work. **Deploying these C++ nodes is required to actually run privacy-compute tasks** (PSI/MPC/PIR) — the site only schedules; without them tasks queue forever. The C++ gateway is built/configured separately via `privacy-compute/cpp/tools/ppc-builder`, not by `deploy.sh`.
 
 ## Architecture
 
@@ -72,7 +72,7 @@ Key structural facts that span multiple files:
 - **Modular monolith.** `site/settings.gradle` wires ~40 Gradle modules. The shared business logic lives in `wedpr-components/*` (dataset, project, authorization, scheduler, transport, sync, blockchain, user, etc.). Deployable services — `wedpr-site`, `wedpr-worker`, `wedpr-pir` — assemble those components and start independently.
 - **Thin controllers, thick components.** `wedpr-site/src/main/java/.../site/controller/*` only exposes REST endpoints; real logic is delegated into `wedpr-components`. When changing behavior, the logic usually lives in a component module, not in the site controller.
 - **Cross-institution sync.** `wedpr-components/sync` + `wedpr-components/blockchain` replicate resource metadata across agencies via FISCO BCOS. The Solidity contracts are in `site/wedpr-sol/` (`ResourceLogRecord`, `ResourceSequencer`, and factories); their deployed addresses are configured in `deploy.conf` (`RECORDER_FACTORY_CONTRACT`, `SEQUENCER_CONTRACT`).
-- **Gateway / compute path.** `wedpr-components/transport` loads the `wedpr-gateway-sdk` (JNI) to reach the C++ `ppc-gateway-service` (gRPC, default port 40600). The site dispatches privacy-compute tasks (PSI/PIR/MPC/modeling) to C++ nodes over HTTP RPC and routes cross-agency traffic through the gateway. Each agency has a unique `AGENCY_NAME` and transport `nodeID` (`wedpr-site-node-${AGENCY_NAME}`).
+- **Gateway / compute path.** `wedpr-components/transport` loads the `wedpr-gateway-sdk` (JNI) to reach the C++ `ppc-gateway-service` (gRPC, default port 40600). The site dispatches privacy-compute tasks (PSI/PIR/MPC/modeling) to C++ nodes over HTTP RPC and routes cross-agency traffic through the gateway. Each agency has a unique `AGENCY_NAME` and transport `nodeID` (`wedpr-site-node-${AGENCY_NAME}`). **Topology: one gateway per agency** — the site connects only its own gateway (gRPC 40600); gateways interconnect via P2P (40300) by listing every agency's endpoint in each other's `peers` (configured in the gateway's own `config.toml`, not `deploy.conf`).
 - **Config flow.** `deploy.sh config` renders `deploy.conf` values into the site's `.properties` / `config.toml` and the web build, then copies them into `wedpr-site/dist/conf/`. Treat `deploy.conf` as the single source of truth for environment wiring (IPs, MySQL, ports, contract addresses, gateway token, storage backend); editing dist configs by hand will be overwritten on the next `config`/`build`.
 - **Storage backend.** Uploaded datasets land in either local disk or HDFS, chosen by `wedpr.storage.type` (LOCAL/HDFS) in `application-wedpr.properties`, driven from `deploy.conf`'s `STORAGE_TYPE` / `STORAGE_LOCAL_BASEDIR` / `HDFS_*` keys. Raw data always stays on the originating site (never uploaded to the admin end, never copied cross-agency). The `dataSourceType=HDFS` (a data *source*) is orthogonal to `wedpr.storage.type=HDFS` (the *backend*) — don't conflate them.
 
