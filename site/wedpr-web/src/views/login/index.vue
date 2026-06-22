@@ -1,6 +1,6 @@
 <template>
   <div class="login">
-    <img class="login-logo" src="~Assets/images/logo-color.png" />
+    <img class="login-logo" src="~Assets/images/logo-color.svg" />
     <div class="login-content">
       <img class="login-left" src="~Assets/images/logo-login.png" />
       <div class="login-right">
@@ -225,7 +225,7 @@ export default {
     position: absolute;
     top: 22px;
     left: 30px;
-    width: 125px;
+    width: 280px;
     height: auto;
   }
   .code {

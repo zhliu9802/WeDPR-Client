@@ -90,19 +90,19 @@
       </formCard>
       <formCard title="差分隐私" v-if="type !== 'edit'">
         <el-form-item label-width="126px" label="启用差分隐私：" prop="enableDifferentialPrivacy">
-          <el-switch v-model="dataForm.enableDifferentialPrivacy" active-text="是" inactive-text="否" />
+          <el-switch v-model="dataForm.enableDifferentialPrivacy" />
         </el-form-item>
         <template v-if="dataForm.enableDifferentialPrivacy">
           <el-form-item label-width="126px" label="隐私预算 ε：" prop="dpEpsilon">
-            <el-input-number v-model="dataForm.dpEpsilon" :min="0.0001" :max="100" :step="0.1" :precision="4" style="width: 200px" />
+            <el-input-number v-model="dataForm.dpEpsilon" :min="0.01" :max="100" :step="0.01" :precision="2" style="width: 200px" />
             <span class="dp-tip">ε 越小，隐私保护越强</span>
           </el-form-item>
           <el-form-item label-width="126px" label="隐私参数 δ：" prop="dpDelta">
-            <el-input-number v-model="dataForm.dpDelta" :min="0.00000001" :max="0.9999" :step="0.00001" :precision="8" style="width: 200px" />
+            <el-input-number v-model="dataForm.dpDelta" :min="0.01" :max="0.99" :step="0.01" :precision="2" style="width: 200px" />
             <span class="dp-tip">高斯机制时使用，需在 (0, 1) 区间</span>
           </el-form-item>
           <el-form-item label-width="126px" label="敏感度：" prop="dpSensitivity">
-            <el-input-number v-model="dataForm.dpSensitivity" :min="0.0001" :max="1000000" :step="0.1" :precision="4" style="width: 200px" />
+            <el-input-number v-model="dataForm.dpSensitivity" :min="0.01" :max="1000000" :step="0.01" :precision="2" style="width: 200px" />
           </el-form-item>
           <el-form-item label-width="126px" label="加噪机制：" prop="dpMechanism">
             <el-radio-group v-model="dataForm.dpMechanism">
@@ -255,7 +255,7 @@ export default {
         groupIdList: [],
         enableDifferentialPrivacy: false,
         dpEpsilon: 1.0,
-        dpDelta: 0.00001,
+        dpDelta: 0.01,
         dpSensitivity: 1.0,
         dpMechanism: 'laplace',
         dpColumns: [],
@@ -420,6 +420,13 @@ export default {
   },
   methods: {
     ...mapMutations([SET_FILEUPLOADTASK]),
+    formatDpNumber(value, fallback) {
+      const numberValue = Number(value)
+      if (!Number.isFinite(numberValue)) {
+        return fallback
+      }
+      return Number(numberValue.toFixed(2))
+    },
     initApproveChain() {
       this.approveChainList = [
         {
@@ -456,9 +463,9 @@ export default {
           try {
             const dp = typeof differentialPrivacyMeta === 'string' ? JSON.parse(differentialPrivacyMeta) : differentialPrivacyMeta
             dataForm.enableDifferentialPrivacy = !!dp.enabled
-            dataForm.dpEpsilon = dp.epsilon != null ? dp.epsilon : 1.0
-            dataForm.dpDelta = dp.delta != null ? dp.delta : 0.00001
-            dataForm.dpSensitivity = dp.sensitivity != null ? dp.sensitivity : 1.0
+            dataForm.dpEpsilon = this.formatDpNumber(dp.epsilon, 1.0)
+            dataForm.dpDelta = this.formatDpNumber(dp.delta, 0.01)
+            dataForm.dpSensitivity = this.formatDpNumber(dp.sensitivity, 1.0)
             dataForm.dpMechanism = dp.mechanism || 'laplace'
             dataForm.dpColumns = dp.columns || []
           } catch (e) {
@@ -583,9 +590,9 @@ export default {
       }
       return {
         enabled: true,
-        epsilon: this.dataForm.dpEpsilon,
-        delta: this.dataForm.dpDelta,
-        sensitivity: this.dataForm.dpSensitivity,
+        epsilon: this.formatDpNumber(this.dataForm.dpEpsilon, 1.0),
+        delta: this.formatDpNumber(this.dataForm.dpDelta, 0.01),
+        sensitivity: this.formatDpNumber(this.dataForm.dpSensitivity, 1.0),
         mechanism: this.dataForm.dpMechanism,
         columns: this.dataForm.dpColumns
       }

@@ -5,7 +5,7 @@
       <el-icon v-if="!isCollapse" class="icon el-icon-s-fold" />
     </div>
     <div class="logo-con" v-if="!isCollapse">
-      <img class="logo" src="~Assets/images/logo.png" alt="" />
+      <img class="logo" src="~Assets/images/logo.svg" alt="" />
     </div>
     <div class="top-con" v-show="false">
       <div class="header-bar">
@@ -63,20 +63,20 @@ export default {
   width: 100%;
   height: 100%;
   display: flex;
-  background-color: #f6f8fc;
+  background-color: transparent;
   width: 100%;
   align-items: center;
   .logo-con {
     height: 100px;
     display: flex;
     align-items: center;
-    background-color: rgb(55, 111, 224);
     width: 148px;
     img {
-      height: 36px;
+      height: 24px;
       width: auto;
+      max-width: 140px;
       display: block;
-      float: left;
+      margin: 0 auto;
     }
   }
   div.toggle-con {

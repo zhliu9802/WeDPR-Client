@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="260" viewBox="0 0 1560 260" fill="none">
+  <defs>
+    <linearGradient id="gMark" x1="40" y1="30" x2="230" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1F6CF2"/>
+      <stop offset="0.55" stop-color="#16A6C9"/>
+      <stop offset="1" stop-color="#15D6A6"/>
+    </linearGradient>
+    <linearGradient id="gText" x1="300" y1="60" x2="1540" y2="220" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#1B5FD9"/>
+      <stop offset="1" stop-color="#13B58C"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <path d="M135 28 L228 80 L228 180 L135 232 L42 180 L42 80 Z"
+          fill="none" stroke="url(#gMark)" stroke-width="11" stroke-linejoin="round"/>
+
+    <g stroke="url(#gMark)" stroke-width="5" stroke-linecap="round" opacity="0.85">
+      <line x1="86"  y1="96"  x2="135" y2="78"/>
+      <line x1="86"  y1="96"  x2="92"  y2="150"/>
+      <line x1="135" y1="78"  x2="184" y2="96"/>
+      <line x1="135" y1="78"  x2="135" y2="135"/>
+      <line x1="184" y1="96"  x2="184" y2="150"/>
+      <line x1="92"  y1="150" x2="135" y2="135"/>
+      <line x1="184" y1="150" x2="135" y2="135"/>
+    </g>
+
+    <path d="M52 196 Q135 158 218 196" fill="none" stroke="url(#gMark)"
+          stroke-width="9" stroke-linecap="round"/>
+    <path d="M52 196 Q135 158 218 196" fill="none" stroke="#ffffff"
+          stroke-width="3" stroke-linecap="round" stroke-dasharray="2 16"/>
+
+    <circle cx="86"  cy="96"  r="11" fill="#1F6CF2"/>
+    <circle cx="184" cy="96"  r="11" fill="#16A6C9"/>
+    <circle cx="92"  cy="150" r="11" fill="#16A6C9"/>
+    <circle cx="184" cy="150" r="11" fill="#15D6A6"/>
+    <circle cx="135" cy="78"  r="13" fill="#1F6CF2"/>
+    <circle cx="135" cy="135" r="16" fill="#15D6A6"/>
+    <circle cx="135" cy="135" r="7"  fill="#ffffff"/>
+  </g>
+
+  <text x="300" y="172" textLength="1230" lengthAdjust="spacing"
+        font-family="Noto Sans CJK SC, Source Han Sans SC, sans-serif"
+        font-size="112" font-weight="700"
+        fill="url(#gText)">交通大模型隐私计算平台</text>
+</svg>
