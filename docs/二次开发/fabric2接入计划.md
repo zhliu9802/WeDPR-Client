@@ -456,6 +456,8 @@ go test ./...
 
 目标：实现 `ResourceSyncer.sync()` 到 Fabric2 链码的写入。
 
+状态：已完成。
+
 新增类：`FabricResourceSyncImpl`
 
 核心逻辑：
@@ -481,6 +483,64 @@ go test ./...
 - 创建资源后，Fabric 链码状态中存在对应 `record:{index}`。
 - `record:{index}` 内容与 `ResourceActionRecord.serialize()` 一致。
 - `wedpr_sync_status_table` 状态正确流转。
+
+### 7.1 已实现内容
+
+- 已实现 Fabric2 写链适配：
+  - `FabricResourceSyncImpl.sync(trigger, record)` 委托 Fabric2 writer 执行写链。
+  - 写链前调用 `record.setTrigger(trigger)`。
+  - 写链参数固定为 `AddRecord(record.serialize(), contractVersion)`。
+  - `contractVersion` 读取 `wedpr.sync.recorder.contract_version`，默认值保持为 `1`。
+- 已新增 Fabric2 写链协作者：
+  - `FabricContractClient`：隔离 Fabric Gateway SDK 的最小链码提交接口。
+  - `FabricGatewayContractClient`：生产环境适配 `FabricGatewayContext.getContract().submitTransaction()`。
+  - `FabricResourceSyncWriter`：负责状态流转、链码调用和异常处理。
+- 已对齐 BCOS3 本地状态流转：
+  - 写链前：`WAITING_SUBMIT_TO_CHAIN`。
+  - 提交成功后：`SUBMITTED_TO_CHAIN`。
+  - Fabric Gateway 返回成功后：`SUBMITTED_TO_CHAIN_SUCCESS`。
+  - Fabric Gateway 抛错后：`SUBMITTED_TO_CHAIN_FAILED`，并写入失败原因。
+- 已调整 `WeDPRSyncConfig` 为 getter 懒加载：
+  - Fabric2 写链不再因缺少 BCOS3 `wedpr.sync.recorder.factory.contract_address` 或 `wedpr.sync.sequencer.contract_address` 而启动失败。
+  - BCOS3 路径调用对应 getter 时仍保持必填校验。
+
+### 7.2 已实现源码清单
+
+| 文件 | 说明 |
+|------|------|
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncImpl.java` | Fabric2 `ResourceSyncer` 写链入口 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncWriter.java` | Fabric2 写链状态流转与链码调用 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricContractClient.java` | Fabric 链码调用抽象 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricGatewayContractClient.java` | Fabric Gateway Java SDK 适配器 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/WeDPRSyncConfig.java` | 同步配置改为 getter 懒加载，兼容 Fabric-only 配置 |
+| `site/wedpr-components/sync/src/test/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncImplTest.java` | Fabric2 写链功能测试 |
+
+### 7.3 功能测试覆盖
+
+已补充单元测试验证：
+
+- 成功路径会提交 Fabric 链码方法 `AddRecord`。
+- 写入链码的第一个参数等于 `record.serialize()`。
+- 写入链码的第二个参数等于 `wedpr.sync.recorder.contract_version`。
+- 成功路径状态流转为：
+  - `WAITING_SUBMIT_TO_CHAIN`
+  - `SUBMITTED_TO_CHAIN`
+  - `SUBMITTED_TO_CHAIN_SUCCESS`
+- 失败路径状态流转为：
+  - `WAITING_SUBMIT_TO_CHAIN`
+  - `SUBMITTED_TO_CHAIN_FAILED`
+- 失败路径会记录 Fabric Gateway 异常原因并向上抛出 `WeDPRException`。
+- 测试在不配置 BCOS3 合约地址的空 `WeDPRConfig` 下运行，验证 Fabric2 写链不依赖 BCOS3 地址配置。
+
+测试命令：
+
+```bash
+./gradlew :wedpr-components-sync:test --tests com.webank.wedpr.components.sync.impl.FabricResourceSyncImplTest
+```
+
+### 7.4 Phase 3 边界
+
+本阶段只完成 Java 侧写链适配。Fabric 链上事件消费、从 block number 恢复、`addRecordEvent` 解析和 `SyncWorker.push(record)` 属于 Phase4。
 
 ## 8. Phase 4：Fabric2 事件消费与恢复
 

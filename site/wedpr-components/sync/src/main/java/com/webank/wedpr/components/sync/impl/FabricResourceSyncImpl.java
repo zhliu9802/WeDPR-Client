@@ -14,7 +14,6 @@
 package com.webank.wedpr.components.sync.impl;
 
 import com.webank.wedpr.common.utils.ThreadPoolService;
-import com.webank.wedpr.common.utils.WeDPRException;
 import com.webank.wedpr.components.blockchain.fabric.FabricGatewayBuilder;
 import com.webank.wedpr.components.leader.election.LeaderElection;
 import com.webank.wedpr.components.meta.sys.config.WeDPRSysConfig;
@@ -28,7 +27,8 @@ import org.slf4j.LoggerFactory;
 public class FabricResourceSyncImpl extends ResourceSyncerImpl implements ResourceSyncer {
     private static final Logger logger = LoggerFactory.getLogger(FabricResourceSyncImpl.class);
 
-    private final FabricGatewayBuilder.FabricGatewayContext fabricGatewayContext;
+    private final FabricContractClient fabricContractClient;
+    private final FabricResourceSyncWriter fabricResourceSyncWriter;
 
     public FabricResourceSyncImpl(
             WeDPRSysConfig weDPRSysConfig,
@@ -36,19 +36,33 @@ public class FabricResourceSyncImpl extends ResourceSyncerImpl implements Resour
             SyncStatusMapperWrapper syncStatusMapper,
             ThreadPoolService threadPoolService) {
         super(weDPRSysConfig, leaderElection, syncStatusMapper, threadPoolService);
-        this.fabricGatewayContext = FabricGatewayBuilder.build();
+        FabricGatewayBuilder.FabricGatewayContext fabricGatewayContext =
+                FabricGatewayBuilder.build();
+        this.fabricContractClient = new FabricGatewayContractClient(fabricGatewayContext);
+        this.fabricResourceSyncWriter =
+                new FabricResourceSyncWriter(syncStatusMapper, this.fabricContractClient);
         logger.info(
                 "Init FabricResourceSyncImpl success, channel: {}, chaincode: {}",
-                this.fabricGatewayContext.getConfig().getChannelName(),
-                this.fabricGatewayContext.getConfig().getChaincodeName());
+                fabricGatewayContext.getConfig().getChannelName(),
+                fabricGatewayContext.getConfig().getChaincodeName());
+    }
+
+    FabricResourceSyncImpl(
+            WeDPRSysConfig weDPRSysConfig,
+            LeaderElection leaderElection,
+            SyncStatusMapperWrapper syncStatusMapper,
+            ThreadPoolService threadPoolService,
+            FabricContractClient fabricContractClient) {
+        super(weDPRSysConfig, leaderElection, syncStatusMapper, threadPoolService);
+        this.fabricContractClient = fabricContractClient;
+        this.fabricResourceSyncWriter =
+                new FabricResourceSyncWriter(syncStatusMapper, this.fabricContractClient);
     }
 
     @SneakyThrows(Exception.class)
     @Override
     public void sync(String trigger, ResourceActionRecord record) {
-        throw new WeDPRException(
-                "Fabric2 ResourceSyncer write path is not implemented in Phase1. "
-                        + "Please implement Phase3 before enabling Fabric2 resource sync.");
+        this.fabricResourceSyncWriter.sync(trigger, record);
     }
 
     @Override
@@ -60,6 +74,6 @@ public class FabricResourceSyncImpl extends ResourceSyncerImpl implements Resour
     @Override
     public void stop() {
         super.stop();
-        this.fabricGatewayContext.close();
+        this.fabricContractClient.close();
     }
 }
