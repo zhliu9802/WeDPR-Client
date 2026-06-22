@@ -4,12 +4,6 @@
       <el-aside :width="isCollapse ? '68px' : '216px'">
         <el-header height="64px"><HeaderTop @menuToggleClick="menuToggleClick" :isCollapse="isCollapse" /></el-header>
         <MenuLeft :isCollapse="isCollapse" />
-        <div class="guide" v-if="!isCollapse && !hiddenFeed">
-          <img class="close" @click="closeFeed" src="~Assets/images/icon_close.png" alt="" />
-          <img src="~Assets/images/guide.png" alt="" />
-          <p>使用过程遇到问题？</p>
-          <el-button class="feed" size="small" @click="feed">点击反馈</el-button>
-        </div>
       </el-aside>
       <el-main class="elmain">
         <div class="elmain-container" v-if="!isHome">
@@ -48,8 +42,7 @@ export default {
   data() {
     return {
       isCollapse: false,
-      isHome: false,
-      hiddenFeed: false
+      isHome: false
     }
   },
   created() {
@@ -61,13 +54,6 @@ export default {
   methods: {
     menuToggleClick() {
       this.isCollapse = !this.isCollapse
-    },
-    feed() {
-      // this.$router.push({ path: 'feed' })
-      window.open('https://wj.qq.com/s2/15263371/ce6c/')
-    },
-    closeFeed() {
-      this.hiddenFeed = true
     }
   },
   watch: {
@@ -122,38 +108,6 @@ export default {
   }
   .el-header {
     padding: 0;
-  }
-  div.guide {
-    text-align: center;
-    position: absolute;
-    bottom: 32px;
-    box-sizing: border-box;
-    width: calc(100% - 20px);
-    .close {
-      position: absolute;
-      right: 24px;
-      top: -16px;
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-    p {
-      margin-top: 9px;
-      margin-bottom: 16px;
-      font-size: 14px;
-      font-weight: normal;
-    }
-    img {
-      width: 108px;
-      height: auto;
-      display: block;
-      margin: 0 auto;
-      margin-bottom: 12px;
-    }
-    .feed {
-      transform: translateX(-10px);
-      color: #376fe0;
-    }
   }
 }
 </style>
