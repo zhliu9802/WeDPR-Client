@@ -324,9 +324,13 @@ networkConfigPath = "conf/fabric/connection.yaml"
 
 目标：在 Fabric2 上实现 BCOS3 三个 Solidity 合约的等价语义。
 
+状态：已完成。
+
 新增链码：`wedpr_resource_sync`
 
-建议语言：Go。
+实现路径：`site/wedpr-fabric-chaincode/wedpr_resource_sync`
+
+实现语言：Go。
 
 链码方法：
 
@@ -371,6 +375,82 @@ addRecordEvent
 - `GetRecord(index)` 返回写入时的原始 JSON。
 - `GetLatestIndex()` 返回最新 index。
 - 区块或链码事件中能定位 `addRecordEvent`。
+
+### 6.1 已实现内容
+
+- 已新增 Fabric2 Go 链码 `wedpr_resource_sync`。
+- 已实现 `AddRecord(recordContent, contractVersion)`：
+  - 读取 `latestIndex`。
+  - 分配 `latestIndex + 1` 作为全局同步序号。
+  - 将 `recordContent` 原文保存到 `record:{index}`。
+  - 将 `latestIndex` 更新为当前 index。
+  - 将 `contractVersion`、Fabric txId、timestamp 保存到 `record_meta:{index}`。
+  - 发出 `addRecordEvent`。
+- 已实现 `GetRecord(index)`：
+  - 读取并返回 `record:{index}` 原文。
+  - 不存在或非法 index 返回错误。
+- 已实现 `GetLatestIndex()`：
+  - 未写入任何记录时返回 `0`。
+  - 已写入记录时返回最新 index。
+- 已补充链码 README：
+  - `site/wedpr-fabric-chaincode/wedpr_resource_sync/README.md`
+- 已补充链码单元测试：
+  - 连续写入 index 严格递增。
+  - `GetRecord` 返回写入时的原始 JSON。
+  - `GetLatestIndex` 返回最新 index。
+  - `addRecordEvent` payload 包含 `recordIndex`、`contractVersion`、`recordKey`。
+  - 空 `recordContent`、非法 `contractVersion`、非法或不存在 index 返回错误。
+
+### 6.2 链码源码清单
+
+| 文件 | 说明 |
+|------|------|
+| `site/wedpr-fabric-chaincode/wedpr_resource_sync/go.mod` | Fabric2 链码 Go module |
+| `site/wedpr-fabric-chaincode/wedpr_resource_sync/resource_sync.go` | `wedpr_resource_sync` 链码实现 |
+| `site/wedpr-fabric-chaincode/wedpr_resource_sync/resource_sync_test.go` | 链码功能测试 |
+| `site/wedpr-fabric-chaincode/wedpr_resource_sync/README.md` | 链码接口、状态与事件说明 |
+
+### 6.3 与 BCOS3 合约语义对齐
+
+BCOS3 当前由三个 Solidity 合约共同完成链上记录：
+
+- `ResourceSequencer.allocateIndex()` 负责分配递增 index。
+- `ResourceLogRecordFactory.addRecord()` 负责创建记录合约并发出 `addRecordEvent`。
+- `ResourceLogRecord.getRecord()` 负责返回 index 和原始资源 JSON。
+
+Fabric2 链码使用 Fabric world state 等价承载上述语义：
+
+- `latestIndex` 等价于 `ResourceSequencer.latestIndex`。
+- `record:{index}` 等价于单个 `ResourceLogRecord` 合约中的 `resourceRecord`。
+- `AddRecord` 在同一 Fabric 交易中完成 index 分配、record 保存、latestIndex 更新和事件发送。
+
+因此 Java 侧 Phase3 写链时仍只需要提交：
+
+```java
+contract.submitTransaction(
+        "AddRecord",
+        record.serialize(),
+        String.valueOf(WeDPRSyncConfig.getResourceRecordContractVersion()));
+```
+
+后续 Phase4 消费端根据 `addRecordEvent` 中的 `recordIndex` 调用 `GetRecord(index)`，即可拿回与 BCOS3 相同的 `ResourceActionRecord.serialize()` 原文。
+
+### 6.4 功能测试命令
+
+进入链码目录后执行：
+
+```bash
+go test ./...
+```
+
+本阶段测试目标：
+
+- 链码可以初始化。
+- `AddRecord` 连续调用返回 `1`、`2`。
+- `GetRecord("1")` 和 `GetRecord("2")` 返回原始输入字符串。
+- `GetLatestIndex()` 返回 `2`。
+- `addRecordEvent` payload 为 JSON，并包含可供 Phase4 事件消费使用的 index 与 record key。
+- 非法输入会返回 Fabric chaincode error response。
 
 ## 7. Phase 3：Fabric2 写链适配
 
