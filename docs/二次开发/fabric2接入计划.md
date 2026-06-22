@@ -546,6 +546,8 @@ go test ./...
 
 目标：实现 Fabric2 链上事件消费，并恢复到 WeDPR 现有 `SyncWorker`。
 
+状态：已完成。
+
 新增类：`FabricResourceSyncEventHandler`
 
 leader 行为：
@@ -584,6 +586,64 @@ leader 行为：
 - 资源按 index 顺序落库。
 - 重启后能从已同步 block/index 恢复。
 - 重复事件不会导致重复落库。
+
+### 8.1 已实现内容
+
+- 已新增 Fabric2 事件模型与监听适配：
+  - `FabricResourceSyncEvent`：屏蔽 Fabric Gateway SDK 事件对象，保留事件名、payload、block number、transaction id。
+  - `FabricResourceSyncEventHandler`：解析 `addRecordEvent`，调用链码 `GetRecord(index)` 读取原始 JSON，反序列化为 `ResourceActionRecord` 并补齐链侧元信息。
+  - `FabricResourceSyncEventSubscriber`：基于 `Contract.addContractListener(startBlock, listener, "addRecordEvent")` 从恢复 block 开始订阅 Fabric 链码事件。
+  - `FabricResourceRecordSink`：隔离 `SyncWorker.push(record)`，便于事件处理单元测试。
+- 已扩展 `FabricContractClient`：
+  - `evaluateTransaction()`：用于 `GetRecord(index)` 查询链上原始记录。
+  - `addContractListener()`：用于从指定 Fabric block 订阅链码事件。
+  - `removeContractListener()`：用于 leader 退位时取消事件监听。
+- 已扩展 `FabricGatewayContractClient`：
+  - 将 Fabric Gateway `ContractEvent` 转换为内部 `FabricResourceSyncEvent`。
+  - 从 Fabric `TransactionEvent` 读取 block number 与 transaction id。
+  - 保存 listener 映射，停止订阅时调用 Fabric Gateway `removeContractListener()`。
+- 已接入 `FabricResourceSyncImpl.onLeaderSwitch()`：
+  - 切换为 leader 时，从 `syncWorker.getResourceSyncStatus().getBlockNumber()` 恢复监听。
+  - 切换为 follower 时停止 Fabric 事件监听。
+  - 保留 `super.onLeaderSwitch()`，继续复用 `SyncWorker` 的队列清理与恢复逻辑。
+
+### 8.2 已实现源码清单
+
+| 文件 | 说明 |
+|------|------|
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncEvent.java` | Fabric2 内部事件值对象 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncEventHandler.java` | Fabric2 事件 payload 解析、链上 record 查询与 `ResourceActionRecord` 构造 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncEventSubscriber.java` | Fabric2 链码事件订阅与取消订阅 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceRecordSink.java` | 事件处理到 `SyncWorker` 的推送抽象 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricContractClient.java` | 扩展 Fabric 链码查询与事件监听接口 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricGatewayContractClient.java` | Fabric Gateway 事件 API 适配 |
+| `site/wedpr-components/sync/src/main/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncImpl.java` | leader/follower 切换时启动或停止 Fabric 事件订阅 |
+| `site/wedpr-components/sync/src/test/java/com/webank/wedpr/components/sync/impl/FabricResourceSyncEventHandlerTest.java` | Fabric2 事件消费与 leader 切换测试 |
+
+### 8.3 功能测试覆盖
+
+已补充单元测试验证：
+
+- 收到 `addRecordEvent` 后，会从 payload 中解析 `recordIndex`。
+- 事件处理器会调用 `GetRecord(index)` 读取链上原始 JSON。
+- `GetRecord(index)` 返回内容会按 `ResourceActionRecord.deserialize()` 反序列化，不改写业务 JSON。
+- 推入 `SyncWorker` 前会补齐：
+  - `index`
+  - `blockNumber`
+  - `transactionHash`
+- 订阅器会从恢复的 block number 调用 `addContractListener(startBlock, "addRecordEvent", listener)`。
+- 订阅器停止时会调用 `removeContractListener(listener)`。
+- `FabricResourceSyncImpl` 切换为 leader 时启动 Fabric 事件订阅，切换为 follower 时停止订阅。
+
+测试命令：
+
+```bash
+./gradlew :wedpr-components-sync:test --tests com.webank.wedpr.components.sync.impl.FabricResourceSyncEventHandlerTest
+```
+
+### 8.4 Phase 4 边界
+
+本阶段完成 Fabric Gateway 事件订阅和事件恢复到 `SyncWorker`。页面配置、部署模板、Fabric test-network 部署说明和运维排障文档仍属于 Phase5 及后续阶段。
 
 ## 9. Phase 5：配置页面、部署模板与文档
 

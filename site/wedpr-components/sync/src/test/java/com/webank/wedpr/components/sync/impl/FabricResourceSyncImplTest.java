@@ -24,9 +24,11 @@ import com.webank.wedpr.components.sync.dao.ResourceActionDO;
 import com.webank.wedpr.components.sync.dao.SyncStatusMapper;
 import com.webank.wedpr.components.sync.dao.SyncStatusMapperWrapper;
 import java.lang.reflect.Proxy;
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
+import java.util.function.Consumer;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -126,6 +128,22 @@ public class FabricResourceSyncImplTest {
             }
             return "1".getBytes();
         }
+
+        @Override
+        public byte[] evaluateTransaction(String functionName, String... args) {
+            return new byte[0];
+        }
+
+        @Override
+        public Consumer<FabricResourceSyncEvent> addContractListener(
+                BigInteger startBlock,
+                String eventName,
+                Consumer<FabricResourceSyncEvent> eventConsumer) {
+            return eventConsumer;
+        }
+
+        @Override
+        public void removeContractListener(Consumer<FabricResourceSyncEvent> listener) {}
 
         @Override
         public void close() {}

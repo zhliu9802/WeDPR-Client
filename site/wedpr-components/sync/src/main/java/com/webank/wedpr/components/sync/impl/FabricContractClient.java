@@ -13,8 +13,21 @@
  */
 package com.webank.wedpr.components.sync.impl;
 
+import java.math.BigInteger;
+import java.util.function.Consumer;
+
 interface FabricContractClient extends AutoCloseable {
     byte[] submitTransaction(String functionName, String... args) throws Exception;
+
+    byte[] evaluateTransaction(String functionName, String... args) throws Exception;
+
+    Consumer<FabricResourceSyncEvent> addContractListener(
+            BigInteger startBlock,
+            String eventName,
+            Consumer<FabricResourceSyncEvent> eventConsumer)
+            throws Exception;
+
+    void removeContractListener(Consumer<FabricResourceSyncEvent> listener);
 
     @Override
     void close();

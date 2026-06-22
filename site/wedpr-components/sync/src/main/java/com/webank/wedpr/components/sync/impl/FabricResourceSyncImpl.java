@@ -20,7 +20,9 @@ import com.webank.wedpr.components.meta.sys.config.WeDPRSysConfig;
 import com.webank.wedpr.components.sync.ResourceSyncer;
 import com.webank.wedpr.components.sync.core.ResourceActionRecord;
 import com.webank.wedpr.components.sync.dao.SyncStatusMapperWrapper;
+import java.math.BigInteger;
 import lombok.SneakyThrows;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,6 +31,7 @@ public class FabricResourceSyncImpl extends ResourceSyncerImpl implements Resour
 
     private final FabricContractClient fabricContractClient;
     private final FabricResourceSyncWriter fabricResourceSyncWriter;
+    private final FabricResourceSyncEventSubscriber fabricResourceSyncEventSubscriber;
 
     public FabricResourceSyncImpl(
             WeDPRSysConfig weDPRSysConfig,
@@ -41,6 +44,11 @@ public class FabricResourceSyncImpl extends ResourceSyncerImpl implements Resour
         this.fabricContractClient = new FabricGatewayContractClient(fabricGatewayContext);
         this.fabricResourceSyncWriter =
                 new FabricResourceSyncWriter(syncStatusMapper, this.fabricContractClient);
+        this.fabricResourceSyncEventSubscriber =
+                new FabricResourceSyncEventSubscriber(
+                        this.fabricContractClient,
+                        new FabricResourceSyncEventHandler(
+                                this.fabricContractClient, this.syncWorker::push));
         logger.info(
                 "Init FabricResourceSyncImpl success, channel: {}, chaincode: {}",
                 fabricGatewayContext.getConfig().getChannelName(),
@@ -57,6 +65,11 @@ public class FabricResourceSyncImpl extends ResourceSyncerImpl implements Resour
         this.fabricContractClient = fabricContractClient;
         this.fabricResourceSyncWriter =
                 new FabricResourceSyncWriter(syncStatusMapper, this.fabricContractClient);
+        this.fabricResourceSyncEventSubscriber =
+                new FabricResourceSyncEventSubscriber(
+                        this.fabricContractClient,
+                        new FabricResourceSyncEventHandler(
+                                this.fabricContractClient, this.syncWorker::push));
     }
 
     @SneakyThrows(Exception.class)
@@ -72,8 +85,30 @@ public class FabricResourceSyncImpl extends ResourceSyncerImpl implements Resour
     }
 
     @Override
+    public void onLeaderSwitch(boolean isLeader, String leaderID) {
+        if (!isLeader) {
+            logger.info("onLeaderSwitch, Fabric2 switch to follower, leaderID: {}", leaderID);
+            this.fabricResourceSyncEventSubscriber.stop();
+        } else {
+            switchToLeader(leaderID);
+        }
+        super.onLeaderSwitch(isLeader, leaderID);
+    }
+
+    @SneakyThrows(Exception.class)
+    private void switchToLeader(String leaderID) {
+        BigInteger syncedBlockNumber = this.syncWorker.getResourceSyncStatus().getBlockNumber();
+        logger.info(
+                "onLeaderSwitch, Fabric2 switch to leader, leaderID: {}, startBlock: {}",
+                StringUtils.defaultString(leaderID),
+                syncedBlockNumber);
+        this.fabricResourceSyncEventSubscriber.start(syncedBlockNumber);
+    }
+
+    @Override
     public void stop() {
         super.stop();
+        this.fabricResourceSyncEventSubscriber.stop();
         this.fabricContractClient.close();
     }
 }
