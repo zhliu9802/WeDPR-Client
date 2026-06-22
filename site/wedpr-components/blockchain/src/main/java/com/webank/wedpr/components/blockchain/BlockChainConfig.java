@@ -19,14 +19,29 @@ import com.webank.wedpr.common.config.WeDPRConfig;
 import com.webank.wedpr.common.utils.Constant;
 
 public class BlockChainConfig {
-    // the group-id
-    private static final String GROUP_ID =
-            WeDPRConfig.apply("wedpr.chain.group_id", "", Boolean.TRUE);
+    public static final String CHAIN_TYPE_FISCO_BCOS = "fisco-bcos";
+    public static final String CHAIN_TYPE_FABRIC2 = "fabric2";
+
+    private static final String CHAIN_TYPE =
+            WeDPRConfig.apply("wedpr.chain.type", CHAIN_TYPE_FISCO_BCOS);
+
     private static final String CHAIN_CONFIG_PATH =
             WeDPRConfig.apply("wedpr.chain.config_path", Constant.CHAIN_CONFIG_FILE);
 
     public static String getGroupId() {
-        return GROUP_ID;
+        return WeDPRConfig.apply("wedpr.chain.group_id", "", Boolean.TRUE);
+    }
+
+    public static String getChainType() {
+        return CHAIN_TYPE;
+    }
+
+    public static boolean isFiscoBcos() {
+        return CHAIN_TYPE_FISCO_BCOS.equalsIgnoreCase(CHAIN_TYPE);
+    }
+
+    public static boolean isFabric2() {
+        return CHAIN_TYPE_FABRIC2.equalsIgnoreCase(CHAIN_TYPE);
     }
 
     public static String getChainConfigPath() {

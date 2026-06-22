@@ -56,6 +56,7 @@ ext {
     httpClientVersion = "4.5.14"
     yitterIdGeneratorVersion = "1.0.6"
     bcosSDKVersion = "3.7.0"
+    fabricGatewayJavaVersion = "2.2.9"
     jwtVersion = "3.5.0"
     mybatisPlusGeneratorVersion = "3.4.1"
     velocityVersion = "2.3"
