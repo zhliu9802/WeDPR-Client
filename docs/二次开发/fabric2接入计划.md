@@ -649,6 +649,8 @@ leader 行为：
 
 目标：让 Fabric2 配置具备可部署、可维护能力。
 
+状态：已完成。
+
 后端配置接口：
 
 - 扩展 `BlockchainConfigDTO`：
@@ -656,9 +658,9 @@ leader 行为：
   - `fabricChannelName`
   - `fabricChaincodeName`
   - `fabricMspId`
+  - `fabricNetworkConfigPath`
   - `fabricPeerEndpoint`
   - `fabricPeerHostOverride`
-  - `fabricTlsCertPath`
   - `fabricCertPath`
   - `fabricKeyPath`
 - 扩展 `BlockchainConfigService`：
@@ -695,9 +697,50 @@ leader 行为：
 - 用户可通过页面查看和保存 Fabric2 配置。
 - 文档覆盖从 Fabric test-network 到 WeDPR 启动验证的完整流程。
 
+### 9.1 已实现内容
+
+- 已扩展 `BlockchainConfigDTO`，增加：
+  - `chainType`
+  - `chainConfigPath`
+  - Fabric channel、chaincode、MSP、connection profile、peer、identity、cert/key、commit timeout 字段。
+- 已扩展 `BlockchainConfigService`：
+  - `fisco-bcos` 继续读写 `config.toml`。
+  - `fabric2` 读写 `fabric2.toml`。
+  - 保存 Fabric2 时写入 `wedpr.chain.type=fabric2` 和 `wedpr.chain.config_path=fabric2.toml`。
+- 已扩展 WebUI 区块链配置页面：
+  - 增加链类型选择。
+  - BCOS3 表单保持原有字段。
+  - Fabric2 表单展示 channel、chaincode、MSP、connection profile、peer、identity、cert/key。
+- 已扩展 `wedpr-builder`：
+  - 站点配置列表加入 `fabric2.toml`。
+  - `config-example.toml` 增加 Fabric2 配置示例。
+  - `wedpr.properties` 模板支持 `wedpr.chain.type` 和 `wedpr.chain.config_path` 参数化。
+  - `fabric2.toml` 模板支持 Fabric 字段参数化。
+- 已新增部署说明：
+  - `docs/二次开发/fabric2配置与部署说明.md`
+
+### 9.2 功能测试覆盖
+
+已新增 `BlockchainConfigServiceTest`：
+
+- 保存 Fabric2 配置后，`wedpr.properties` 包含：
+  - `wedpr.chain.type=fabric2`
+  - `wedpr.chain.config_path=fabric2.toml`
+- 保存 Fabric2 配置后，会生成 `fabric2.toml` 并可重新加载 Fabric 字段。
+- 保存 Fabric2 配置会拒绝反斜杠和换行等当前 TOML 解析器无法安全回读的字符。
+- 保存 BCOS3 配置后，仍使用 `config.toml`，并保持 `wedpr.chain.type=fisco-bcos`。
+
+测试命令：
+
+```bash
+./gradlew :wedpr-site:test --tests com.webank.wedpr.site.service.BlockchainConfigServiceTest
+```
+
 ## 10. Phase 6：测试与回归
 
 目标：验证 Fabric2 新路径可用，同时确保 BCOS3 不回退。
+
+状态：已完成本地自动化测试覆盖；真实 Fabric test-network 多站点集成验证需在具备 Fabric 网络的环境执行。
 
 单元测试：
 
@@ -733,9 +776,65 @@ BCOS3 回归：
 - BCOS3 原有路径通过回归。
 - Fabric2 异常配置不会影响 BCOS3 部署。
 
+### 10.1 已实现自动化覆盖
+
+- `ResourceActionRecordTest`：
+  - 覆盖 Dataset、Job、Authorization、Publish 四类资源的 `serialize()/deserialize()` 原文兼容。
+  - 覆盖未知字段兼容，确保链上旧/新版本 JSON 不影响当前字段解析。
+- `BlockChainConfigTest`：
+  - 覆盖未配置链类型时默认使用 `fisco-bcos` 和 `config.toml`。
+  - 覆盖同一 JVM 内 `wedpr.chain.type` 和 `wedpr.chain.config_path` 切换后可立即生效，避免 Fabric2 异常配置污染 BCOS3 回归。
+- `FabricChainConfigTest`：
+  - 覆盖 `fabric2.toml` 中 channel、chaincode、MSP、connection profile、peer、identity、cert/key、commit timeout 的解析。
+  - 覆盖缺失必填字段和非法 `commitTimeoutMs` 的错误提示。
+- `FabricGatewayBuilderTest`：
+  - 覆盖 Fabric identity 证书/私钥路径缺失时的可定位错误。
+- `FabricResourceSyncImplTest`：
+  - 覆盖 Fabric2 写链时提交 `ResourceActionRecord.serialize()` 原文。
+  - 覆盖提交成功/失败的状态流转。
+- `FabricResourceSyncEventHandlerTest`：
+  - 覆盖 `addRecordEvent` 后按 index 读取链上原文并推入 `SyncWorker`。
+  - 覆盖 leader/follower 切换时订阅和取消订阅。
+- Fabric 链码 Go 测试：
+  - 覆盖 `AddRecord` index 递增。
+  - 覆盖 `GetRecord(index)` 返回原文。
+  - 覆盖 `GetLatestIndex()` 返回最新 index。
+  - 覆盖 `addRecordEvent` payload 中 `recordIndex`、`contractVersion`、`recordKey`。
+
+### 10.2 已执行测试命令
+
+```bash
+./gradlew :wedpr-components-blockchain:test \
+  --tests com.webank.wedpr.components.blockchain.BlockChainConfigTest \
+  --tests com.webank.wedpr.components.blockchain.fabric.FabricChainConfigTest \
+  --tests com.webank.wedpr.components.blockchain.fabric.FabricGatewayBuilderTest
+
+./gradlew :wedpr-components-sync:test \
+  --tests com.webank.wedpr.components.sync.core.ResourceActionRecordTest \
+  --tests com.webank.wedpr.components.sync.impl.FabricResourceSyncImplTest \
+  --tests com.webank.wedpr.components.sync.impl.FabricResourceSyncEventHandlerTest
+
+./gradlew :wedpr-site:test --tests com.webank.wedpr.site.service.BlockchainConfigServiceTest
+
+docker run --rm -e GOPROXY=https://goproxy.cn,direct \
+  -v /root/WeDPR/WeDPR-Client/site/wedpr-fabric-chaincode/wedpr_resource_sync:/workspace \
+  -w /workspace golang:1.20 go test ./...
+```
+
+### 10.3 外部集成验证项
+
+以下验证依赖运行中的 Fabric test-network、已部署的 `wedpr_resource_sync` 链码，以及多站点 WeDPR 环境，当前本地单元测试不直接启动这些外部组件：
+
+- 使用 Fabric test-network 部署 `wedpr_resource_sync`。
+- 单站点创建 Dataset，验证链上保存的 JSON 等于 `ResourceActionRecord.serialize()` 原文。
+- 多站点共享同一 channel/chaincode，验证 Dataset、Job、Authorization、Publish 四类资源同步。
+- leader 切换后，从 `wedpr_synced_block_number` 恢复订阅并继续同步。
+
 ## 11. Phase 7：灰度上线与运维补充
 
 目标：补齐上线、排障和回滚说明。
+
+状态：已完成站点端只读运维自检接口、自动化测试和部署文档补充。
 
 上线策略：
 
@@ -774,6 +873,36 @@ BCOS3 回归：
 
 - 运维人员可定位 Fabric 连接失败、链码调用失败、事件消费中断、同步 index 卡住等问题。
 - 回滚 BCOS3 路径可执行。
+
+### 11.1 已实现内容
+
+- `BlockchainConfigService.checkOperations()`：
+  - 返回当前链类型、ready 状态、已通过检查、警告、错误和回滚步骤。
+  - Fabric2 路径检查 `fabric2.toml`、channel、chaincode、MSP、connection profile、identity cert/key、commit timeout。
+  - BCOS3 路径检查 `config.toml`、group id、合约地址和 peers，并提示当前 Fabric2 灰度配置不会生效。
+- `GET /api/blockchain/checkOperations`：
+  - 只读接口，不发起 Fabric 交易，不修改配置。
+  - 可供 WebUI、脚本或上线检查流程调用。
+- `docs/二次开发/fabric2配置与部署说明.md`：
+  - 补充运维自检接口说明。
+  - 补充 Fabric peer/orderer/channel/chaincode/事件同步检查项。
+  - 补充 BCOS3 回滚步骤和 Fabric2 历史不自动迁移说明。
+
+### 11.2 已实现自动化覆盖
+
+- `BlockchainConfigServiceTest.checkFabric2OperationsShouldReportLocalReadinessAndRollbackSteps`：
+  - 覆盖 Fabric2 本地配置完整时 ready=true。
+  - 覆盖 connection profile、identity cert/key、回滚步骤和外部 Fabric 网络侧检查提示。
+- `BlockchainConfigServiceTest.checkFabric2OperationsShouldReportMissingIdentityFiles`：
+  - 覆盖 identity cert/key 缺失时 ready=false，并保留已通过的 connection profile 检查。
+- `BlockchainConfigServiceTest.checkBcosOperationsShouldReportRollbackTargetReady`：
+  - 覆盖 BCOS3 路径的回滚目标状态和 Fabric2 灰度不生效提示。
+
+### 11.3 已执行测试命令
+
+```bash
+./gradlew :wedpr-site:test --tests com.webank.wedpr.site.service.BlockchainConfigServiceTest
+```
 
 ## 12. 参考资料
 

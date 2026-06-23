@@ -64,7 +64,7 @@ class ConfigInfo:
     # the site config path
     wedpr_site_config_path = get_abs_path("site/conf")
     site_config_list = ["application-wedpr.properties",
-                        "config.toml", "wedpr.properties"]
+                        "config.toml", "fabric2.toml", "wedpr.properties"]
 
     wedpr_pir_config_path = get_abs_path("pir/conf")
     pir_config_list = ["application-wedpr.properties", "wedpr.properties"]
@@ -141,10 +141,22 @@ class ConfigProperities:
     MYSQL_PORT = "MYSQL_PORT"
     MYSQL_DATABASE = "MYSQL_DATABASE"
     # the blockchain configuration
+    BLOCKCHAIN_CHAIN_TYPE = "BLOCKCHAIN_CHAIN_TYPE"
+    BLOCKCHAIN_CONFIG_PATH = "BLOCKCHAIN_CONFIG_PATH"
     BLOCKCHAIN_GROUP_ID = "BLOCKCHAIN_GROUP_ID"
     BLOCKCHAIN_PEERS = "BLOCKCHAIN_PEERS"
     WEDPR_RECORDER_CONTRACT_ADDRESS = "WEDPR_RECORDER_CONTRACT_ADDRESS"
     WEDPR_SEQUENCER_CONTRACT_ADDRESS = "WEDPR_SEQUENCER_CONTRACT_ADDRESS"
+    FABRIC_CHANNEL_NAME = "FABRIC_CHANNEL_NAME"
+    FABRIC_CHAINCODE_NAME = "FABRIC_CHAINCODE_NAME"
+    FABRIC_MSP_ID = "FABRIC_MSP_ID"
+    FABRIC_NETWORK_CONFIG_PATH = "FABRIC_NETWORK_CONFIG_PATH"
+    FABRIC_PEER_ENDPOINT = "FABRIC_PEER_ENDPOINT"
+    FABRIC_PEER_HOST_OVERRIDE = "FABRIC_PEER_HOST_OVERRIDE"
+    FABRIC_IDENTITY_LABEL = "FABRIC_IDENTITY_LABEL"
+    FABRIC_CERT_PATH = "FABRIC_CERT_PATH"
+    FABRIC_KEY_PATH = "FABRIC_KEY_PATH"
+    FABRIC_COMMIT_TIMEOUT_MS = "FABRIC_COMMIT_TIMEOUT_MS"
     # the psi configuration
     WEDPR_API_TOKEN = "WEDPR_API_TOKEN"
     # the transport configuration

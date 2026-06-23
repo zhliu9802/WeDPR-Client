@@ -22,29 +22,23 @@ public class BlockChainConfig {
     public static final String CHAIN_TYPE_FISCO_BCOS = "fisco-bcos";
     public static final String CHAIN_TYPE_FABRIC2 = "fabric2";
 
-    private static final String CHAIN_TYPE =
-            WeDPRConfig.apply("wedpr.chain.type", CHAIN_TYPE_FISCO_BCOS);
-
-    private static final String CHAIN_CONFIG_PATH =
-            WeDPRConfig.apply("wedpr.chain.config_path", Constant.CHAIN_CONFIG_FILE);
-
     public static String getGroupId() {
         return WeDPRConfig.apply("wedpr.chain.group_id", "", Boolean.TRUE);
     }
 
     public static String getChainType() {
-        return CHAIN_TYPE;
+        return WeDPRConfig.apply("wedpr.chain.type", CHAIN_TYPE_FISCO_BCOS);
     }
 
     public static boolean isFiscoBcos() {
-        return CHAIN_TYPE_FISCO_BCOS.equalsIgnoreCase(CHAIN_TYPE);
+        return CHAIN_TYPE_FISCO_BCOS.equalsIgnoreCase(getChainType());
     }
 
     public static boolean isFabric2() {
-        return CHAIN_TYPE_FABRIC2.equalsIgnoreCase(CHAIN_TYPE);
+        return CHAIN_TYPE_FABRIC2.equalsIgnoreCase(getChainType());
     }
 
     public static String getChainConfigPath() {
-        return CHAIN_CONFIG_PATH;
+        return WeDPRConfig.apply("wedpr.chain.config_path", Constant.CHAIN_CONFIG_FILE);
     }
 }

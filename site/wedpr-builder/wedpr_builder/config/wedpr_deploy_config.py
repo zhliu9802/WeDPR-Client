@@ -149,25 +149,62 @@ class EnvConfig:
 class BlockchainConfig:
     def __init__(self, config, section_name: str):
         self.config = config
+        self.chain_type = utilities.get_value(
+            self.config, section_name, "chain_type", "fisco-bcos", False)
+        self.chain_config_path = utilities.get_value(
+            self.config,
+            section_name,
+            "chain_config_path",
+            "fabric2.toml" if self.chain_type == "fabric2" else "config.toml",
+            False)
+        bcos_required = self.chain_type != "fabric2"
         self.blockchain_group = utilities.get_value(
-            self.config, section_name, "blockchain_group", None, True)
+            self.config, section_name, "blockchain_group", "group0", bcos_required)
         self.blockchain_peers = utilities.get_value(
-            self.config, section_name, "blockchain_peers", None, True)
+            self.config, section_name, "blockchain_peers", [], bcos_required)
         self.blockchain_cert_path = utilities.get_value(
-            self.config, section_name, "blockchain_cert_path", None, True)
+            self.config, section_name, "blockchain_cert_path", "", bcos_required)
         self.recorder_factory_contract_address = utilities.get_value(
-            self.config, section_name, "recorder_factory_contract_address", None, True)
+            self.config, section_name, "recorder_factory_contract_address", "", bcos_required)
         self.sequencer_contract_address = utilities.get_value(
-            self.config, section_name, "sequencer_contract_address", None, True)
+            self.config, section_name, "sequencer_contract_address", "", bcos_required)
+        fabric_required = self.chain_type == "fabric2"
+        self.fabric_channel_name = utilities.get_value(
+            self.config, section_name, "fabric_channel_name", "mychannel", fabric_required)
+        self.fabric_chaincode_name = utilities.get_value(
+            self.config, section_name, "fabric_chaincode_name", "wedpr_resource_sync", fabric_required)
+        self.fabric_msp_id = utilities.get_value(
+            self.config, section_name, "fabric_msp_id", "Org1MSP", fabric_required)
+        self.fabric_network_config_path = utilities.get_value(
+            self.config, section_name, "fabric_network_config_path", "conf/fabric/connection.yaml", fabric_required)
+        self.fabric_peer_endpoint = utilities.get_value(
+            self.config, section_name, "fabric_peer_endpoint", "localhost:7051", False)
+        self.fabric_peer_host_override = utilities.get_value(
+            self.config, section_name, "fabric_peer_host_override", "peer0.org1.example.com", False)
+        self.fabric_identity_label = utilities.get_value(
+            self.config, section_name, "fabric_identity_label", "wedpr-fabric-user", fabric_required)
+        self.fabric_cert_path = utilities.get_value(
+            self.config, section_name, "fabric_cert_path", "conf/fabric/users/User1@org1.example.com/msp/signcerts/cert.pem", fabric_required)
+        self.fabric_key_path = utilities.get_value(
+            self.config, section_name, "fabric_key_path", "conf/fabric/users/User1@org1.example.com/msp/keystore/key.pem", fabric_required)
+        self.fabric_commit_timeout_ms = utilities.get_value(
+            self.config, section_name, "fabric_commit_timeout_ms", 30000, False)
 
     def __repr__(self):
 
-        return f"**BlockchainConfig: blockchain_group: {self.blockchain_group}, " \
+        return f"**BlockchainConfig: chain_type: {self.chain_type}, " \
+               f"blockchain_group: {self.blockchain_group}, " \
                f"blockchain_peers: [{','.join(self.blockchain_peers)}], " \
                f"blockchain_cert_path: {self.blockchain_cert_path}**\n"
 
     def to_properties(self) -> {}:
         properties = {}
+        properties.update({
+            constant.ConfigProperities.BLOCKCHAIN_CHAIN_TYPE:
+            self.chain_type})
+        properties.update({
+            constant.ConfigProperities.BLOCKCHAIN_CONFIG_PATH:
+            self.chain_config_path})
         # the group id
         properties.update({
             constant.ConfigProperities.BLOCKCHAIN_GROUP_ID:
@@ -185,6 +222,36 @@ class BlockchainConfig:
         blockchain_peers_info = ','.join(map(str, quoted_peers))
         properties.update({constant.ConfigProperities.BLOCKCHAIN_PEERS:
                            f'[{blockchain_peers_info}]'})
+        properties.update({
+            constant.ConfigProperities.FABRIC_CHANNEL_NAME:
+            self.fabric_channel_name})
+        properties.update({
+            constant.ConfigProperities.FABRIC_CHAINCODE_NAME:
+            self.fabric_chaincode_name})
+        properties.update({
+            constant.ConfigProperities.FABRIC_MSP_ID:
+            self.fabric_msp_id})
+        properties.update({
+            constant.ConfigProperities.FABRIC_NETWORK_CONFIG_PATH:
+            self.fabric_network_config_path})
+        properties.update({
+            constant.ConfigProperities.FABRIC_PEER_ENDPOINT:
+            self.fabric_peer_endpoint})
+        properties.update({
+            constant.ConfigProperities.FABRIC_PEER_HOST_OVERRIDE:
+            self.fabric_peer_host_override})
+        properties.update({
+            constant.ConfigProperities.FABRIC_IDENTITY_LABEL:
+            self.fabric_identity_label})
+        properties.update({
+            constant.ConfigProperities.FABRIC_CERT_PATH:
+            self.fabric_cert_path})
+        properties.update({
+            constant.ConfigProperities.FABRIC_KEY_PATH:
+            self.fabric_key_path})
+        properties.update({
+            constant.ConfigProperities.FABRIC_COMMIT_TIMEOUT_MS:
+            self.fabric_commit_timeout_ms})
         return properties
 
 
