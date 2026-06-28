@@ -66,3 +66,7 @@ sm_sdk.crt
 sm_ssdk.crt
 # 项目根放置的链证书目录
 /sdk/
+
+# Local ppc-builder binaries generated for single-machine deployment.
+privacy-compute/cpp/tools/ppc-builder/wedpr-bank01-local/**/ppc-gateway-service
+privacy-compute/cpp/tools/ppc-builder/wedpr-bank01-local/**/ppc-pro-node

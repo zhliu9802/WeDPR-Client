@@ -1,0 +1,15 @@
+[fabric]
+channelName = "mychannel"
+chaincodeName = "wedpr_resource_sync"
+mspId = "Org1MSP"
+networkConfigPath = "conf/fabric/connection.yaml"
+peerEndpoint = "localhost:7051"
+peerHostOverride = "peer0.org1.example.com"
+
+[identity]
+identityLabel = "wedpr-fabric-user"
+certPath = "conf/fabric/users/User1@org1.example.com/msp/signcerts/cert.pem"
+keyPath = "conf/fabric/users/User1@org1.example.com/msp/keystore/key.pem"
+
+[options]
+commitTimeoutMs = 30000

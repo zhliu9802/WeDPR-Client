@@ -31,6 +31,10 @@ zone = "wedpr.zone.default"
 
 # the blockchain config
 [blockchain]
+# Optional, fisco-bcos or fabric2
+chain_type = "fisco-bcos"
+# Optional, config.toml for fisco-bcos, fabric2.toml for fabric2
+chain_config_path = "config.toml"
 # Required, the group id
 blockchain_group = "group0"
 # Required, the blockchain peers
@@ -41,6 +45,18 @@ blockchain_cert_path = ""
 recorder_factory_contract_address = ""
 # Required, the contract address for sequencer contract
 sequencer_contract_address = ""
+
+# Fabric2 options, required when chain_type = "fabric2"
+fabric_channel_name = "mychannel"
+fabric_chaincode_name = "wedpr_resource_sync"
+fabric_msp_id = "Org1MSP"
+fabric_network_config_path = "conf/fabric/connection.yaml"
+fabric_peer_endpoint = "localhost:7051"
+fabric_peer_host_override = "peer0.org1.example.com"
+fabric_identity_label = "wedpr-fabric-user"
+fabric_cert_path = "conf/fabric/users/User1@org1.example.com/msp/signcerts/cert.pem"
+fabric_key_path = "conf/fabric/users/User1@org1.example.com/msp/keystore/key.pem"
+fabric_commit_timeout_ms = 30000
 
 [crypto]
 # the gateway-service enable ssl or not, default enable ssl

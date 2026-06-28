@@ -44,8 +44,19 @@ public class BlockchainConfigController {
             return new WeDPRResponse(Constant.WEDPR_SUCCESS, Constant.WEDPR_SUCCESS_MSG, config);
         } catch (Exception e) {
             logger.warn("getBlockchainConfig exception, error: ", e);
-            return new WeDPRResponse(
-                    Constant.WEDPR_FAILED, "读取区块链配置失败: " + e.getMessage());
+            return new WeDPRResponse(Constant.WEDPR_FAILED, "读取区块链配置失败: " + e.getMessage());
+        }
+    }
+
+    @GetMapping("/checkOperations")
+    public WeDPRResponse checkOperations() {
+        try {
+            BlockchainConfigDTO.OperationsCheckResult result =
+                    blockchainConfigService.checkOperations();
+            return new WeDPRResponse(Constant.WEDPR_SUCCESS, Constant.WEDPR_SUCCESS_MSG, result);
+        } catch (Exception e) {
+            logger.warn("checkBlockchainOperations exception, error: ", e);
+            return new WeDPRResponse(Constant.WEDPR_FAILED, "检查区块链运维配置失败: " + e.getMessage());
         }
     }
 
@@ -65,8 +76,7 @@ public class BlockchainConfigController {
             return new WeDPRResponse(Constant.WEDPR_SUCCESS, message, savedConfig);
         } catch (Exception e) {
             logger.warn("saveBlockchainConfig exception, request: {}, error: ", request, e);
-            return new WeDPRResponse(
-                    Constant.WEDPR_FAILED, "保存区块链配置失败: " + e.getMessage());
+            return new WeDPRResponse(Constant.WEDPR_FAILED, "保存区块链配置失败: " + e.getMessage());
         }
     }
 }

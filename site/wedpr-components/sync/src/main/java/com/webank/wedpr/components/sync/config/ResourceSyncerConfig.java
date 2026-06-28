@@ -16,6 +16,8 @@ package com.webank.wedpr.components.sync.config;
 
 import com.webank.wedpr.common.config.WeDPRConfig;
 import com.webank.wedpr.common.utils.ThreadPoolService;
+import com.webank.wedpr.common.utils.WeDPRException;
+import com.webank.wedpr.components.blockchain.BlockChainConfig;
 import com.webank.wedpr.components.leader.election.LeaderElection;
 import com.webank.wedpr.components.leader.election.config.LeaderElectionConfig;
 import com.webank.wedpr.components.meta.sys.config.WeDPRSysConfig;
@@ -23,6 +25,7 @@ import com.webank.wedpr.components.sync.ResourceSyncer;
 import com.webank.wedpr.components.sync.dao.SyncStatusMapper;
 import com.webank.wedpr.components.sync.dao.SyncStatusMapperWrapper;
 import com.webank.wedpr.components.sync.impl.BlockChainResourceSyncImpl;
+import com.webank.wedpr.components.sync.impl.FabricResourceSyncImpl;
 import javax.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,15 +51,29 @@ public class ResourceSyncerConfig {
     @Bean(name = "resourceSyncer")
     @Scope(value = ConfigurableBeanFactory.SCOPE_SINGLETON)
     @ConditionalOnMissingBean
-    public ResourceSyncer resourceSyncer() {
-        logger.info("init resourceSyncer");
+    public ResourceSyncer resourceSyncer() throws WeDPRException {
+        logger.info("init resourceSyncer, chainType: {}", BlockChainConfig.getChainType());
         Integer maxBlockingQueueSize =
                 WeDPRConfig.apply("wedpr.thread.max.blocking.queue.size", 1000);
-        return new BlockChainResourceSyncImpl(
-                weDPRSysConfig,
-                leaderElection,
-                new SyncStatusMapperWrapper(syncStatusMapper),
-                new ThreadPoolService("resourceSyncer", maxBlockingQueueSize));
+        SyncStatusMapperWrapper syncStatusMapperWrapper =
+                new SyncStatusMapperWrapper(syncStatusMapper);
+        ThreadPoolService threadPoolService =
+                new ThreadPoolService("resourceSyncer", maxBlockingQueueSize);
+        if (BlockChainConfig.isFiscoBcos()) {
+            return new BlockChainResourceSyncImpl(
+                    weDPRSysConfig, leaderElection, syncStatusMapperWrapper, threadPoolService);
+        }
+        if (BlockChainConfig.isFabric2()) {
+            return new FabricResourceSyncImpl(
+                    weDPRSysConfig, leaderElection, syncStatusMapperWrapper, threadPoolService);
+        }
+        throw new WeDPRException(
+                "Unsupported wedpr.chain.type: "
+                        + BlockChainConfig.getChainType()
+                        + ", supported: "
+                        + BlockChainConfig.CHAIN_TYPE_FISCO_BCOS
+                        + ", "
+                        + BlockChainConfig.CHAIN_TYPE_FABRIC2);
     }
 
     @Bean(name = "syncWorkerThreadPool")

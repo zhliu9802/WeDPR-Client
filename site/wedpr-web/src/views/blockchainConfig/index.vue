@@ -16,7 +16,38 @@
       class="config-form"
     >
       <el-card shadow="never" class="config-card">
-        <div slot="header" class="card-header">链连接配置（config.toml）</div>
+        <div slot="header" class="card-header">链类型</div>
+        <el-form-item label="区块链类型：" prop="chainType">
+          <el-radio-group v-model="form.chainType">
+            <el-radio-button label="fisco-bcos">FISCO BCOS 3</el-radio-button>
+            <el-radio-button label="fabric2">Hyperledger Fabric 2</el-radio-button>
+          </el-radio-group>
+        </el-form-item>
+      </el-card>
+
+      <el-card shadow="never" class="config-card">
+        <div slot="header" class="card-header">{{ form.chainType === 'fabric2' ? 'Fabric2 链连接配置（fabric2.toml）' : '链连接配置（config.toml）' }}</div>
+        <template v-if="form.chainType === 'fabric2'">
+          <el-form-item label="Channel：" prop="fabricChannelName">
+            <el-input v-model="form.fabricChannelName" placeholder="mychannel" style="width: 360px" />
+          </el-form-item>
+          <el-form-item label="Chaincode：" prop="fabricChaincodeName">
+            <el-input v-model="form.fabricChaincodeName" placeholder="wedpr_resource_sync" style="width: 360px" />
+          </el-form-item>
+          <el-form-item label="MSP ID：" prop="fabricMspId">
+            <el-input v-model="form.fabricMspId" placeholder="Org1MSP" style="width: 360px" />
+          </el-form-item>
+          <el-form-item label="Connection Profile：" prop="fabricNetworkConfigPath">
+            <el-input v-model="form.fabricNetworkConfigPath" placeholder="conf/fabric/connection.yaml" style="width: 520px" />
+          </el-form-item>
+          <el-form-item label="Peer Endpoint：" prop="fabricPeerEndpoint">
+            <el-input v-model="form.fabricPeerEndpoint" placeholder="localhost:7051" style="width: 360px" />
+          </el-form-item>
+          <el-form-item label="Peer Host Override：" prop="fabricPeerHostOverride">
+            <el-input v-model="form.fabricPeerHostOverride" placeholder="peer0.org1.example.com" style="width: 360px" />
+          </el-form-item>
+        </template>
+        <template v-else>
         <el-form-item label="区块链群组 ID：" prop="chainGroupId">
           <el-input v-model="form.chainGroupId" placeholder="如 group0" style="width: 360px" />
           <span class="form-tip">对应 wedpr.chain.group_id 与 config.toml defaultGroup</span>
@@ -34,9 +65,10 @@
         <el-form-item label="消息超时（ms）：" prop="networkMessageTimeout">
           <el-input v-model="form.networkMessageTimeout" placeholder="10000" style="width: 200px" />
         </el-form-item>
+        </template>
       </el-card>
 
-      <el-card shadow="never" class="config-card">
+      <el-card v-if="form.chainType !== 'fabric2'" shadow="never" class="config-card">
         <div slot="header" class="card-header">智能合约配置（wedpr.properties）</div>
         <el-form-item label="Factory 合约地址：" prop="recorderFactoryContractAddress">
           <el-input
@@ -58,7 +90,23 @@
         </el-form-item>
       </el-card>
 
-      <el-card shadow="never" class="config-card">
+      <el-card v-if="form.chainType === 'fabric2'" shadow="never" class="config-card">
+        <div slot="header" class="card-header">Fabric2 身份配置（fabric2.toml）</div>
+        <el-form-item label="Identity Label：" prop="fabricIdentityLabel">
+          <el-input v-model="form.fabricIdentityLabel" placeholder="wedpr-fabric-user" style="width: 360px" />
+        </el-form-item>
+        <el-form-item label="用户证书 certPath：" prop="fabricCertPath">
+          <el-input v-model="form.fabricCertPath" placeholder="conf/fabric/users/User1@org1.example.com/msp/signcerts/cert.pem" style="width: 620px" />
+        </el-form-item>
+        <el-form-item label="用户私钥 keyPath：" prop="fabricKeyPath">
+          <el-input v-model="form.fabricKeyPath" placeholder="conf/fabric/users/User1@org1.example.com/msp/keystore/key.pem" style="width: 620px" />
+        </el-form-item>
+        <el-form-item label="Commit 超时（ms）：" prop="fabricCommitTimeoutMs">
+          <el-input-number v-model="form.fabricCommitTimeoutMs" :min="1000" :max="600000" :step="1000" />
+        </el-form-item>
+      </el-card>
+
+      <el-card v-if="form.chainType !== 'fabric2'" shadow="never" class="config-card">
         <div slot="header" class="card-header">SDK 证书配置（config.toml）</div>
         <el-form-item label="证书目录 certPath：" prop="cryptoCertPath">
           <el-input v-model="form.cryptoCertPath" placeholder="conf" style="width: 360px" />
@@ -98,6 +146,7 @@
         <p>配置文件目录：<code>{{ form.configDir }}</code></p>
         <p>properties：<code>{{ form.propertiesFile }}</code></p>
         <p>config.toml：<code>{{ form.tomlFile }}</code></p>
+        <p v-if="form.fabricTomlFile">fabric2.toml：<code>{{ form.fabricTomlFile }}</code></p>
       </div>
 
       <div class="form-actions">
@@ -112,6 +161,8 @@
 import blockchainConfigServer from '@/apis/blockchainConfig'
 
 const defaultForm = () => ({
+  chainType: 'fisco-bcos',
+  chainConfigPath: 'config.toml',
   chainGroupId: 'group0',
   recorderFactoryContractAddress: '',
   sequencerContractAddress: '',
@@ -126,29 +177,62 @@ const defaultForm = () => ({
   cryptoCertPath: 'conf',
   cryptoDisableSsl: 'false',
   cryptoUseSmCrypto: 'false',
+  fabricChannelName: 'mychannel',
+  fabricChaincodeName: 'wedpr_resource_sync',
+  fabricMspId: 'Org1MSP',
+  fabricNetworkConfigPath: 'conf/fabric/connection.yaml',
+  fabricPeerEndpoint: 'localhost:7051',
+  fabricPeerHostOverride: 'peer0.org1.example.com',
+  fabricIdentityLabel: 'wedpr-fabric-user',
+  fabricCertPath: 'conf/fabric/users/User1@org1.example.com/msp/signcerts/cert.pem',
+  fabricKeyPath: 'conf/fabric/users/User1@org1.example.com/msp/keystore/key.pem',
+  fabricCommitTimeoutMs: 30000,
   configDir: '',
   propertiesFile: '',
-  tomlFile: ''
+  tomlFile: '',
+  fabricTomlFile: ''
 })
 
 export default {
   name: 'blockchainConfig',
   data() {
+    const requireForChain = (chainType, message) => {
+      return (rule, value, callback) => {
+        if (this.form.chainType !== chainType) {
+          callback()
+          return
+        }
+        if (value == null || String(value).trim() === '') {
+          callback(new Error(message))
+          return
+        }
+        callback()
+      }
+    }
     return {
       loading: false,
       saving: false,
       advancedActive: [],
       form: defaultForm(),
       rules: {
-        chainGroupId: [{ required: true, message: '请输入区块链群组 ID', trigger: 'blur' }],
-        networkPeersText: [{ required: true, message: '请输入至少一个节点 RPC 地址', trigger: 'blur' }],
+        chainType: [{ required: true, message: '请选择区块链类型', trigger: 'change' }],
+        chainGroupId: [{ validator: requireForChain('fisco-bcos', '请输入区块链群组 ID'), trigger: 'blur' }],
+        networkPeersText: [{ validator: requireForChain('fisco-bcos', '请输入至少一个节点 RPC 地址'), trigger: 'blur' }],
         recorderFactoryContractAddress: [
-          { required: true, message: '请输入 Factory 合约地址', trigger: 'blur' }
+          { validator: requireForChain('fisco-bcos', '请输入 Factory 合约地址'), trigger: 'blur' }
         ],
         sequencerContractAddress: [
-          { required: true, message: '请输入 Sequencer 合约地址', trigger: 'blur' }
+          { validator: requireForChain('fisco-bcos', '请输入 Sequencer 合约地址'), trigger: 'blur' }
         ],
-        recorderContractVersion: [{ required: true, message: '请输入合约版本号', trigger: 'change' }]
+        recorderContractVersion: [{ required: true, message: '请输入合约版本号', trigger: 'change' }],
+        fabricChannelName: [{ validator: requireForChain('fabric2', '请输入 Fabric channel'), trigger: 'blur' }],
+        fabricChaincodeName: [{ validator: requireForChain('fabric2', '请输入 Fabric chaincode'), trigger: 'blur' }],
+        fabricMspId: [{ validator: requireForChain('fabric2', '请输入 Fabric MSP ID'), trigger: 'blur' }],
+        fabricNetworkConfigPath: [{ validator: requireForChain('fabric2', '请输入 connection profile 路径'), trigger: 'blur' }],
+        fabricIdentityLabel: [{ validator: requireForChain('fabric2', '请输入 identity label'), trigger: 'blur' }],
+        fabricCertPath: [{ validator: requireForChain('fabric2', '请输入用户证书路径'), trigger: 'blur' }],
+        fabricKeyPath: [{ validator: requireForChain('fabric2', '请输入用户私钥路径'), trigger: 'blur' }],
+        fabricCommitTimeoutMs: [{ required: true, message: '请输入 commit 超时时间', trigger: 'change' }]
       }
     }
   },
@@ -160,6 +244,8 @@ export default {
       const peers = data.networkPeers && data.networkPeers.length ? data.networkPeers : ['127.0.0.1:20200']
       this.form = {
         ...defaultForm(),
+        chainType: data.chainType || 'fisco-bcos',
+        chainConfigPath: data.chainConfigPath || (data.chainType === 'fabric2' ? 'fabric2.toml' : 'config.toml'),
         chainGroupId: data.chainGroupId || 'group0',
         recorderFactoryContractAddress: data.recorderFactoryContractAddress || '',
         sequencerContractAddress: data.sequencerContractAddress || '',
@@ -176,9 +262,20 @@ export default {
         cryptoCertPath: data.cryptoCertPath || 'conf',
         cryptoDisableSsl: data.cryptoDisableSsl || 'false',
         cryptoUseSmCrypto: data.cryptoUseSmCrypto || 'false',
+        fabricChannelName: data.fabricChannelName || 'mychannel',
+        fabricChaincodeName: data.fabricChaincodeName || 'wedpr_resource_sync',
+        fabricMspId: data.fabricMspId || 'Org1MSP',
+        fabricNetworkConfigPath: data.fabricNetworkConfigPath || 'conf/fabric/connection.yaml',
+        fabricPeerEndpoint: data.fabricPeerEndpoint || 'localhost:7051',
+        fabricPeerHostOverride: data.fabricPeerHostOverride || 'peer0.org1.example.com',
+        fabricIdentityLabel: data.fabricIdentityLabel || 'wedpr-fabric-user',
+        fabricCertPath: data.fabricCertPath || 'conf/fabric/users/User1@org1.example.com/msp/signcerts/cert.pem',
+        fabricKeyPath: data.fabricKeyPath || 'conf/fabric/users/User1@org1.example.com/msp/keystore/key.pem',
+        fabricCommitTimeoutMs: data.fabricCommitTimeoutMs != null ? data.fabricCommitTimeoutMs : 30000,
         configDir: data.configDir || '',
         propertiesFile: data.propertiesFile || '',
-        tomlFile: data.tomlFile || ''
+        tomlFile: data.tomlFile || '',
+        fabricTomlFile: data.fabricTomlFile || ''
       }
     },
     buildSavePayload() {
@@ -187,6 +284,7 @@ export default {
         .map((v) => v.trim())
         .filter((v) => v)
       return {
+        chainType: this.form.chainType,
         chainGroupId: this.form.chainGroupId,
         recorderFactoryContractAddress: this.form.recorderFactoryContractAddress,
         sequencerContractAddress: this.form.sequencerContractAddress,
@@ -200,7 +298,17 @@ export default {
         networkMessageTimeout: this.form.networkMessageTimeout,
         cryptoCertPath: this.form.cryptoCertPath,
         cryptoDisableSsl: this.form.cryptoDisableSsl,
-        cryptoUseSmCrypto: this.form.cryptoUseSmCrypto
+        cryptoUseSmCrypto: this.form.cryptoUseSmCrypto,
+        fabricChannelName: this.form.fabricChannelName,
+        fabricChaincodeName: this.form.fabricChaincodeName,
+        fabricMspId: this.form.fabricMspId,
+        fabricNetworkConfigPath: this.form.fabricNetworkConfigPath,
+        fabricPeerEndpoint: this.form.fabricPeerEndpoint,
+        fabricPeerHostOverride: this.form.fabricPeerHostOverride,
+        fabricIdentityLabel: this.form.fabricIdentityLabel,
+        fabricCertPath: this.form.fabricCertPath,
+        fabricKeyPath: this.form.fabricKeyPath,
+        fabricCommitTimeoutMs: this.form.fabricCommitTimeoutMs
       }
     },
     async loadConfig() {

@@ -18,46 +18,38 @@ package com.webank.wedpr.components.sync.impl;
 import com.webank.wedpr.common.config.WeDPRConfig;
 
 public class WeDPRSyncConfig {
-    // address for contract ResourceLogRecordFactory.sol
-    private static final String RESOURCE_LOG_RECORD_FACTORY_CONTRACT_ADDRESS =
-            WeDPRConfig.apply("wedpr.sync.recorder.factory.contract_address", null, Boolean.TRUE);
-
-    private static final String RESOURCE_SEQUENCER_CONTRACT_ADDRESS =
-            WeDPRConfig.apply("wedpr.sync.sequencer.contract_address", null, Boolean.TRUE);
-
-    private static final Integer RESOURCE_RECORD_CONTRACT_VERSION =
-            WeDPRConfig.apply("wedpr.sync.recorder.contract_version", 1);
-
-    private static final Integer RESOURCE_SYNC_QUEUE_LIMIT =
-            WeDPRConfig.apply("wedpr.sync.queue_limit", 100000);
-
-    private static final Integer WORKER_IDLE_WAIT_MS =
-            WeDPRConfig.apply("wedpr.sync.worker_idle_ms", 10);
-
-    private static final Integer SYNC_PIPLINE_SIZE =
-            WeDPRConfig.apply("wedpr.sync.pipline_size", 50);
+    private static final String RESOURCE_LOG_RECORD_FACTORY_CONTRACT_ADDRESS_KEY =
+            "wedpr.sync.recorder.factory.contract_address";
+    private static final String RESOURCE_SEQUENCER_CONTRACT_ADDRESS_KEY =
+            "wedpr.sync.sequencer.contract_address";
+    private static final String RESOURCE_RECORD_CONTRACT_VERSION_KEY =
+            "wedpr.sync.recorder.contract_version";
+    private static final String RESOURCE_SYNC_QUEUE_LIMIT_KEY = "wedpr.sync.queue_limit";
+    private static final String WORKER_IDLE_WAIT_MS_KEY = "wedpr.sync.worker_idle_ms";
+    private static final String SYNC_PIPLINE_SIZE_KEY = "wedpr.sync.pipline_size";
 
     public static String getResourceSequencerContractAddress() {
-        return RESOURCE_SEQUENCER_CONTRACT_ADDRESS;
+        return WeDPRConfig.apply(RESOURCE_SEQUENCER_CONTRACT_ADDRESS_KEY, null, Boolean.TRUE);
     }
 
     public static String getResourceLogRecordFactoryContractAddress() {
-        return RESOURCE_LOG_RECORD_FACTORY_CONTRACT_ADDRESS;
+        return WeDPRConfig.apply(
+                RESOURCE_LOG_RECORD_FACTORY_CONTRACT_ADDRESS_KEY, null, Boolean.TRUE);
     }
 
     public static Integer getResourceRecordContractVersion() {
-        return RESOURCE_RECORD_CONTRACT_VERSION;
+        return WeDPRConfig.apply(RESOURCE_RECORD_CONTRACT_VERSION_KEY, 1);
     }
 
     public static Integer getResourceSyncQueueLimit() {
-        return RESOURCE_SYNC_QUEUE_LIMIT;
+        return WeDPRConfig.apply(RESOURCE_SYNC_QUEUE_LIMIT_KEY, 100000);
     }
 
     public static Integer getWorkerIdleWaitMs() {
-        return WORKER_IDLE_WAIT_MS;
+        return WeDPRConfig.apply(WORKER_IDLE_WAIT_MS_KEY, 10);
     }
 
     public static Integer getSyncPiplineSize() {
-        return SYNC_PIPLINE_SIZE;
+        return WeDPRConfig.apply(SYNC_PIPLINE_SIZE_KEY, 50);
     }
 }

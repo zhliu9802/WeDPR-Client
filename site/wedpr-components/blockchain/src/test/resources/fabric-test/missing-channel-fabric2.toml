@@ -1,0 +1,12 @@
+[fabric]
+chaincodeName = "wedpr_resource_sync"
+mspId = "Org1MSP"
+networkConfigPath = "fabric-test/connection.yaml"
+
+[identity]
+identityLabel = "wedpr-fabric-user"
+certPath = "fabric-test/cert.pem"
+keyPath = "fabric-test/key.pem"
+
+[options]
+commitTimeoutMs = 30000

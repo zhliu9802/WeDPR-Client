@@ -1,0 +1,15 @@
+[fabric]
+channelName = "${FABRIC_CHANNEL_NAME}"
+chaincodeName = "${FABRIC_CHAINCODE_NAME}"
+mspId = "${FABRIC_MSP_ID}"
+networkConfigPath = "${FABRIC_NETWORK_CONFIG_PATH}"
+peerEndpoint = "${FABRIC_PEER_ENDPOINT}"
+peerHostOverride = "${FABRIC_PEER_HOST_OVERRIDE}"
+
+[identity]
+identityLabel = "${FABRIC_IDENTITY_LABEL}"
+certPath = "${FABRIC_CERT_PATH}"
+keyPath = "${FABRIC_KEY_PATH}"
+
+[options]
+commitTimeoutMs = ${FABRIC_COMMIT_TIMEOUT_MS}

@@ -8,4 +8,7 @@ dependencies {
     api ("org.fisco-bcos.java-sdk:fisco-bcos-java-sdk:${bcosSDKVersion}"){
         exclude group: "org.slf4j"
     }
+    api("org.hyperledger.fabric:fabric-gateway-java:${fabricGatewayJavaVersion}") {
+        exclude group: "org.slf4j"
+    }
 }
